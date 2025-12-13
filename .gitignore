@@ -1,0 +1,25 @@
+# Java
+target/
+*. class
+*.jar
+# Node
+node_modules/
+dist/
+.nuxt/
+
+# Agent
+agent/data/*
+agent/logs/*
+agent/config/agent.conf
+!agent/data/.gitkeep
+!agent/logs/.gitkeep
+# IDE
+.idea/
+*.iml
+# Environment
+.env
+.env.local
+*.local
+# OS
+DS_Store
+Thumbs.db
