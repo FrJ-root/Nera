@@ -1,0 +1,121 @@
+# infrastructure/docker/kong/kong.yml
+# 🚪 Configuration déclarative Kong pour NERA
+# À charger via:  curl -X POST http://localhost:8001/config -F config=@kong. yml
+
+_format_version: "3.0"
+_transform:  true
+
+# ═══════════════════════════════════════════════════════════════════════════
+# SERVICES & ROUTES
+# ═══════════════════════════════════════════════════════════════════════════
+
+services:
+  # ─────────────────────────────────────────────────────────────────────────
+  # Auth Service (DEV1)
+  # ─────────────────────────────────────────────────────────────────────────
+  - name: auth-service
+    url: http://host.docker.internal:8081
+    routes:
+      - name: auth-routes
+        paths:
+          - /api/v1/auth
+        strip_path: false
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Consumption Service (DEV2)
+  # ─────────────────────────────────────────────────────────────────────────
+  - name:  consumption-service
+    url: http://host.docker.internal:8082
+    routes:
+      - name: consumption-routes
+        paths:
+          - /api/v1/consumption
+          - /api/v1/devices
+          - /api/v1/applications
+          - /api/v1/job-profiles
+        strip_path: false
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Analytics Service (DEV3)
+  # ─────────────────────────────────────────────────────────────────────────
+  - name: analytics-service
+    url:  http://host.docker.internal:8083
+    routes:
+      - name: analytics-routes
+        paths:
+          - /api/v1/analytics
+        strip_path: false
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # AI Service (DEV4)
+  # ─────────────────────────────────────────────────────────────────────────
+  - name: ai-service
+    url: http://host.docker.internal:8084
+    routes:
+      - name:  ai-routes
+        paths:
+          - /api/v1/ai
+        strip_path: false
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Alerting Service (DEV4)
+  # ─────────────────────────────────────────────────────────────────────────
+  - name:  alerting-service
+    url: http://host.docker.internal:8086
+    routes:
+      - name: alerting-routes
+        paths:
+          - /api/v1/alerts
+          - /api/v1/alert-rules
+        strip_path: false
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Reporting Service (DEV5)
+  # ─────────────────────────────────────────────────────────────────────────
+  - name:  reporting-service
+    url: http://host.docker.internal:8087
+    routes:
+      - name: reporting-routes
+        paths:
+          - /api/v1/reports
+        strip_path: false
+
+# ═══════════════════════════════════════════════════════════════════════════
+# PLUGINS GLOBAUX
+# ═══════════════════════════════════════════════════════════════════════════
+
+plugins:
+  # CORS pour React
+  - name:  cors
+    config:
+      origins:
+        - http://localhost:3000
+        - http://localhost:5173
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - PATCH
+        - OPTIONS
+      headers:
+        - Authorization
+        - Content-Type
+        - X-API-Key
+        - X-Device-ID
+        - X-Request-ID
+      credentials: true
+      max_age: 3600
+
+  # Rate Limiting
+  - name: rate-limiting
+    config:
+      minute: 200
+      policy: local
+
+  # Request ID
+  - name:  correlation-id
+    config:
+      header_name: X-Request-ID
+      generator: uuid
+      echo_downstream: true

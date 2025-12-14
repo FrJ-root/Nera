@@ -1,0 +1,38 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval:  15s
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost: 9090']
+
+  # Consul service discovery
+  - job_name: 'consul'
+    static_configs:
+      - targets: ['consul:8500']
+
+  # Quarkus services (métriques via /q/metrics)
+  - job_name: 'nera-services'
+    metrics_path: /q/metrics
+    static_configs:
+      - targets:
+          - 'host.docker.internal:8081'  # Auth Service
+          - 'host.docker.internal:8082'  # Consumption Service
+          - 'host.docker.internal:8083'  # Analytics Service
+          - 'host.docker.internal:8084'  # AI Service
+          - 'host.docker.internal:8085'  # Alerting Service
+          - 'host.docker.internal:8086'  # Reporting Service
+        labels:
+          group: 'nera-backend'
+
+  # Kafka
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka:29092']
+
+  # Redis
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis: 6379']
