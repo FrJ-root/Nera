@@ -8,47 +8,31 @@ import java.time.LocalDateTime;
 @ApplicationScoped
 public class EcoScoreCalculator {
 
-    // Seuil arbitraire pour considérer un "Pic" (ex: > 150 Watts)
-    private static final double PEAK_THRESHOLD = 150.0;
+    private static final Logger LOG = Logger.getLogger(ConsumptionConsumer.class);
 
-    // Heures de bureau (ex: 8h - 19h)
-    private static final int WORK_START_HOUR = 8;
-    private static final int WORK_END_HOUR = 19;
+    @Inject
+    EcoScoreCalculator calculator;
 
-    public EcoScore calculate(ConsumptionEvent event, double expectedProfileWatts) {
-        EcoScore score = new EcoScore();
-        score.deviceId = event.deviceId;
-        score.calculatedAt = LocalDateTime.now();
-        score.status = "ACTIVE"; // Valeur par défaut
+    @Incoming("consumption-in")
+    @Blocking
+    @Transactional
+    public void process(ConsumptionEvent event) {
+        if (!"consumption.ingested".equals(event.eventType)) {
+            return; // On ignore les autres types d'événements
+        }
 
-        // 1. EFFICACITÉ (30 pts)
-        double realWatts = event.summary.avgPowerWatts;
-        score.efficiencyScore = calculateEfficiency(realWatts, expectedProfileWatts);
+        LOG.infof("⚡ Event reçu pour device %s", event.data.deviceId);
 
-        // 2. INACTIVITÉ (25 pts)
-        // Simplification : On estime l'idle basé sur la puissance très basse (< 10W)
-        long idleRecords = event.records.stream().filter(r -> r.powerWatts < 10).count();
-        double idlePercentage = (double) idleRecords / event.records.size();
-        score.idleScore = calculateIdle(idlePercentage);
+        // TODO: Appeler GET /api/v1/devices/{deviceId} (de Dev 2) pour avoir le expectedProfileWatts
+        // Pour l'instant on MOCK la valeur "Profil développeur"
+        double expectedWatts = 65.0;
 
-        // 3. PICS (20 pts)
-        long peakCount = event.records.stream().filter(r -> r.powerWatts > PEAK_THRESHOLD).count();
-        score.peakScore = calculatePeaks((int) peakCount);
+        EcoScore score = calculator.calculate(event, expectedWatts);
+        score.persist();
 
-        // 4. HORAIRES (25 pts)
-        long offHoursCount = event.records.stream()
-                .filter(r -> r.timestamp.getHour() < WORK_START_HOUR || r.timestamp.getHour() > WORK_END_HOUR)
-                .count();
-        // On convertit le nombre de records en heures (supposons 1 record = 15 min = 0.25h)
-        // C'est une estimation pour l'exercice
-        double offHoursDuration = offHoursCount * 0.25;
-        score.offHoursScore = calculateOffHours(offHoursDuration);
+        LOG.infof("✅ EcoScore calculé: %d/100 (Grade %s)", score.score, score.grade);
 
-        // TOTAL & GRADE
-        score.score = score.efficiencyScore + score.idleScore + score.peakScore + score.offHoursScore;
-        score.grade = assignGrade(score.score);
-
-        return score;
+        // TODO: Envoyer l'event "analytics.ecoscore.updated" vers le topic "analytics.events"
     }
 
     private int calculateEfficiency(double real, double expected) {
@@ -56,18 +40,6 @@ public class EcoScoreCalculator {
         double ratio = real / expected;
         if (ratio <= 1.0) return (int) (30 * (1 - (ratio * 0.2)));
         return (int) Math.max(0, 30 - ((ratio - 1.0) * 60));
-    }
-
-    private int calculateIdle(double percentage) {
-        return (int) Math.max(0, 25 * (1 - (percentage * 2)));
-    }
-
-    private int calculatePeaks(int count) {
-        return Math.max(0, 20 - (count * 2)); // -2 pts par pic
-    }
-
-    private int calculateOffHours(double hours) {
-        return (int) Math.max(0, 25 - (hours * 2)); // -2 pts par heure hors délai
     }
 
     private String assignGrade(int s) {
