@@ -8,7 +8,7 @@ import com.nera.alerting.model.Alert;
 import com.nera.alerting.model.AlertRule;
 import com.nera.alerting.model.enums.AlertStatus;
 import io.quarkus.mailer.Mail;
-import io.quarkus.mailer.Mailer;
+import io.quarkus.mailer.reactive.ReactiveMailer; // UPDATED IMPORT
 import io.smallrye.common.annotation.Blocking;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -29,7 +29,7 @@ public class ConsumptionConsumer {
     ObjectMapper objectMapper;
 
     @Inject
-    Mailer mailer;
+    ReactiveMailer reactiveMailer; // UPDATED: Using Reactive Mailer
 
     @Inject
     @Channel("alerts-out")
@@ -41,7 +41,7 @@ public class ConsumptionConsumer {
     public void consume(String message) {
         try {
             ConsumptionRecord record = objectMapper.readValue(message, ConsumptionRecord.class);
-            LOG.debugf("Analyzing metrics for device %s", record.deviceId);
+            // LOG.debugf("Analyzing metrics for device %s", record.deviceId); // Reduced noise
 
             checkRules(record);
 
@@ -74,6 +74,7 @@ public class ConsumptionConsumer {
     private void createAndDispatchAlert(AlertRule rule, ConsumptionRecord record, double value) {
         LOG.infof("🚨 ALERT! Rule '%s' violated by Device %s (Value: %.2f)", rule.name, record.deviceId, value);
 
+        // 1. Save to Database (Sync/Blocking)
         Alert alert = new Alert();
         alert.deviceId = record.deviceId;
         alert.severity = rule.severity;
@@ -83,6 +84,7 @@ public class ConsumptionConsumer {
                 rule.conditionMetric, value, rule.conditionValue);
         alert.persist();
 
+        // 2. Send to Kafka (Sync/Blocking)
         AlertEvent event = new AlertEvent(alert.id, record.deviceId, rule.severity.name(), alert.message, value);
         try {
             alertEmitter.send(objectMapper.writeValueAsString(event));
@@ -90,6 +92,12 @@ public class ConsumptionConsumer {
             LOG.error("Failed to serialize alert event", e);
         }
 
-        mailer.send(Mail.withText("admin@nera.com", "NERA Alert: " + rule.name, alert.message));
+        // 3. Send Email (ASYNC - Fire and Forget)
+        // This ensures the DB Transaction doesn't wait for the slow Mail server
+        reactiveMailer.send(Mail.withText("admin@nera.com", "NERA Alert: " + rule.name, alert.message))
+                .subscribe().with(
+                        success -> LOG.info("📧 Email sent successfully"),
+                        failure -> LOG.error("❌ Failed to send email", failure)
+                );
     }
 }

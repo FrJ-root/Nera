@@ -2,9 +2,9 @@ package com.nera.alerting.resource;
 
 import com.nera.alerting.model.AlertRule;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.*;
 import java.util.List;
 
 @Path("/api/v1/alerts/rules")

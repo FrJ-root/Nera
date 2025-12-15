@@ -5,11 +5,11 @@ import java.util.UUID;
 
 public class AlertEvent {
     public UUID alertId;
-    public UUID deviceId;
-    public String severity;
-    public String message;
-    public Instant timestamp;
     public double value;
+    public UUID deviceId;
+    public String message;
+    public String severity;
+    public Instant timestamp;
 
     public AlertEvent(UUID alertId, UUID deviceId, String severity, String message, double value) {
         this.alertId = alertId;

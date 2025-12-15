@@ -1,10 +1,10 @@
 package com.nera.alerting.resource;
 
-import com.nera.alerting.model.Alert;
 import com.nera.alerting.model.enums.AlertStatus;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.*;
+import com.nera.alerting.model.Alert;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.*;
 import java.util.List;
 import java.util.UUID;
 

@@ -1,11 +1,11 @@
 package com.nera.alerting.model;
 
+import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import org.hibernate.annotations.CreationTimestamp;
 import com.nera.alerting.model.enums.AlertSeverity;
 import com.nera.alerting.model.enums.AlertStatus;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
-import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
+import jakarta.persistence.*;
 import java.util.UUID;
 
 @Entity
@@ -40,7 +40,6 @@ public class Alert extends PanacheEntityBase {
     @Column(name = "resolved_at")
     public LocalDateTime resolvedAt;
 
-    // Lifecycle methods
     public void acknowledge() {
         this.status = AlertStatus.ACKNOWLEDGED;
     }

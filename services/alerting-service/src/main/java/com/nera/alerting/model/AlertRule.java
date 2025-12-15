@@ -1,7 +1,7 @@
 package com.nera.alerting.model;
 
-import com.nera.alerting.model.enums.AlertSeverity;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import com.nera.alerting.model.enums.AlertSeverity;
 import jakarta.persistence.*;
 import java.util.UUID;
 
@@ -22,10 +22,10 @@ public class AlertRule extends PanacheEntityBase {
     public String targetApp;
 
     @Column(name = "condition_metric")
-    public String conditionMetric;   // e.g., "cpu_usage"
+    public String conditionMetric;
 
     @Column(name = "condition_operator")
-    public String conditionOperator; // e.g., ">", "<"
+    public String conditionOperator;
 
     @Column(name = "condition_value")
     public Float conditionValue;
@@ -35,7 +35,6 @@ public class AlertRule extends PanacheEntityBase {
 
     public Boolean enabled;
 
-    // Helper logic to evaluate a metric against this rule
     public boolean evaluate(Float metricValue) {
         if (!enabled) return false;
 
