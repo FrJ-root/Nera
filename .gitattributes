@@ -1,0 +1,3 @@
+# Forcer les scripts shell et SQL à utiliser les fins de ligne Linux (LF)
+*.sh text eol=lf
+*.sql text eol=lf

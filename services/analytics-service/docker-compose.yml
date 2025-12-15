@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  analytics-service-dev:
+    image: maven:3.9.9-eclipse-temurin-17
+    container_name: dev-analytics-service
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven_repo:/root/.m2
+    command: mvn quarkus:dev -Dquarkus.http.host=0.0.0.0 -Ddebug=5008
+    ports:
+      - "8083:8083"
+      - "5008:5008"
+    environment:
+      QUARKUS_HTTP_PORT: 8083
+
+      #  CORRECT : Connexion directe à la base analytics
+      QUARKUS_DATASOURCE_DB_KIND: postgresql
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://nera-postgres:5432/nera_analytics
+      QUARKUS_DATASOURCE_USERNAME: nera
+      QUARKUS_DATASOURCE_PASSWORD: nera_password
+      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: update
+
+      #  CORRECT : Port interne 9092 pour communication inter-conteneurs
+      KAFKA_BOOTSTRAP_SERVERS: nera-kafka:9092
+
+      QUARKUS_REST_CLIENT_CONSUMPTION_API_URL: http://dev-consumption-service:8082
+
+    networks:
+      - nera-network
+
+networks:
+  nera-network:
+    external: true
+    name: nera-network
+
+volumes:
+  maven_repo:
