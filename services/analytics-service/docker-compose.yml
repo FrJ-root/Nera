@@ -8,27 +8,23 @@ services:
     volumes:
       - .:/app
       - maven_repo:/root/.m2
-    # Commande DEV avec le fix pour l'hôte 0.0.0.0
     command: mvn quarkus:dev -Dquarkus.http.host=0.0.0.0 -Ddebug=5008
     ports:
       - "8083:8083"
       - "5008:5008"
     environment:
-      # CONFIG BASIQUE
       QUARKUS_HTTP_PORT: 8083
 
-      # CONNEXION POSTGRES (via nera-network)
+      #  CORRECT : Connexion directe à la base analytics
       QUARKUS_DATASOURCE_DB_KIND: postgresql
       QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://nera-postgres:5432/nera_analytics
       QUARKUS_DATASOURCE_USERNAME: nera
       QUARKUS_DATASOURCE_PASSWORD: nera_password
       QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: update
 
-      # CONNEXION KAFKA
-      KAFKA_BOOTSTRAP_SERVERS: nera-kafka:9094
+      #  CORRECT : Port interne 9092 pour communication inter-conteneurs
+      KAFKA_BOOTSTRAP_SERVERS: nera-kafka:9092
 
-      # CONNEXION DEV 2 (Consumption)
-      # On suppose que Dev 2 nommera son conteneur "dev-consumption-service"
       QUARKUS_REST_CLIENT_CONSUMPTION_API_URL: http://dev-consumption-service:8082
 
     networks:
