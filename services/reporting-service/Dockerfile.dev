@@ -1,0 +1,22 @@
+# Dockerfile.dev - Image de développement pour Reporting Service
+FROM maven:3.9-eclipse-temurin-17
+
+# Métadonnées
+LABEL maintainer="DEV5 - NERA Team"
+LABEL service="reporting-service"
+
+# Variables d'environnement
+ENV MAVEN_OPTS="-Xmx512m"
+ENV QUARKUS_HTTP_HOST=0.0.0.0
+
+# Dossier de travail
+WORKDIR /app
+
+# On ne copie rien - tout sera monté via volume
+# Cela permet le hot-reload en développement
+
+# Port Quarkus + Debug
+EXPOSE 8087 5005
+
+# Commande par défaut (sera override par docker-compose)
+CMD ["mvn", "quarkus:dev", "-Dquarkus.http.host=0.0.0.0"]
