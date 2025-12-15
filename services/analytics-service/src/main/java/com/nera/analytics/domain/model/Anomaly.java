@@ -18,6 +18,8 @@ public class Anomaly extends PanacheEntityBase {
 
     public String appName;
 
+    // On utilise les Enums externes
+    // STRING est important pour lire "CRITICAL" dans la BDD au lieu de "0"
     @Enumerated(EnumType.STRING)
     public AnomalyType type;
 
@@ -28,12 +30,4 @@ public class Anomaly extends PanacheEntityBase {
     public Double expectedValue;
 
     public LocalDateTime detectedAt;
-
-    public enum AnomalyType {
-        OVERCONSUMPTION, APP_HIGH_USAGE, IDLE_TOO_LONG, NIGHT_ACTIVITY
-    }
-
-    public enum AnomalySeverity {
-        CRITICAL, WARNING, INFO
-    }
 }

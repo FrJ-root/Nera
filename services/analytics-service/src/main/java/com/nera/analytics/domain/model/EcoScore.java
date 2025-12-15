@@ -33,4 +33,7 @@ public class EcoScore extends PanacheEntityBase {
     public static EcoScore findLatestByDevice(UUID deviceId) {
         return find("deviceId = ?1 order by calculatedAt desc", deviceId).firstResult();
     }
+
+    // Ajout par rapport au diagramme, stocké en String pour éviter la dépendance
+    public String status; // Ex: "ONLINE", "IDLE"
 }
