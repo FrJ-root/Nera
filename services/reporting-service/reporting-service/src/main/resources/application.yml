@@ -1,0 +1,121 @@
+# ════════════════════════════════════════════════════════════════
+# NERA REPORTING SERVICE - Configuration
+# File: src/main/resources/application.yml
+# ════════════════════════════════════════════════════════════════
+
+quarkus:
+  application:
+    name: reporting-service
+    version: 1.0.0
+
+  # ──────────────────────────────────────────────────────────────
+  # HTTP Configuration
+  # ──────────────────────────────────────────────────────────────
+  http:
+    port: 8087
+    host: 0.0.0.0
+    cors:
+      ~: true
+      origins: "*"
+      methods: GET,POST,PUT,DELETE,OPTIONS,PATCH
+      headers: accept,authorization,content-type,x-requested-with
+      exposed-headers: Content-Disposition
+
+  # ──────────────────────────────────────────────────────────────
+  # Database Configuration
+  # ──────────────────────────────────────────────────────────────
+  datasource:
+    db-kind: postgresql
+    username: ${QUARKUS_DATASOURCE_USERNAME:nera}
+    password: ${QUARKUS_DATASOURCE_PASSWORD:nera_password}
+    jdbc:
+      url: ${QUARKUS_DATASOURCE_JDBC_URL:jdbc:postgresql://localhost:5432/nera_reporting}
+      max-size: 20
+      min-size: 5
+
+  hibernate-orm:
+    database:
+      generation: ${QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION:update}
+    log:
+      sql: ${QUARKUS_HIBERNATE_ORM_LOG_SQL:false}
+      format-sql: true
+    jdbc:
+      statement-batch-size: 20
+    sql-load-script: no-file
+
+  # ──────────────────────────────────────────────────────────────
+  # Swagger UI / OpenAPI
+  # ──────────────────────────────────────────────────────────────
+  swagger-ui:
+    always-include: true
+    enable: true
+    path: /swagger-ui
+    title: NERA Reporting Service API
+
+  smallrye-openapi:
+    info-title: NERA Reporting Service API
+    info-version: 1.0.0
+    info-description: |
+      Service de génération de rapports énergétiques, ESG et techniques pour la plateforme NERA.
+      
+      ## Fonctionnalités
+      - Génération de rapports PDF (MONTHLY, ESG, TECHNICAL)
+      - Suivi du statut de génération
+      - Téléchargement des rapports générés
+      - Gestion du cycle de vie des rapports
+    info-contact-email: dev@nera.io
+    info-contact-name: NERA Dev Team
+
+  # ──────────────────────────────────────────────────────────────
+  # Logging
+  # ──────────────────────────────────────────────────────────────
+  log:
+    level: INFO
+    console:
+      enable: true
+      format: "%d{HH:mm:ss} %-5p [%c{2.}] (%t) %s%e%n"
+      color: true
+    category:
+      "com.nera.reporting":
+        level: DEBUG
+      "io.quarkus":
+        level: INFO
+      "org.hibernate":
+        level: WARN
+
+# ────────────────────────────────────────────────────────────────
+# Application Custom Properties
+# ────────────────────────────────────────────────────────────────
+nera:
+  reporting:
+    storage:
+      base-path: ${NERA_STORAGE_PATH:/tmp/nera-reports}
+      max-file-size: 10485760  # 10MB
+
+    generation:
+      async: false  # true pour prod
+      timeout-seconds: 300
+
+# ────────────────────────────────────────────────────────────────
+# Profils
+# ────────────────────────────────────────────────────────────────
+"%dev":
+  quarkus:
+    log:
+      category:
+        "com.nera.reporting":
+          level: DEBUG
+    hibernate-orm:
+      log:
+        sql: true
+
+"%prod":
+  quarkus:
+    log:
+      level: INFO
+      category:
+        "com.nera.reporting":
+          level: INFO
+    hibernate-orm:
+      log:
+        sql: false
