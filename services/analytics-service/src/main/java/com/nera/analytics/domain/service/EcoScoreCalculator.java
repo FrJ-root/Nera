@@ -8,38 +8,40 @@ import java.time.LocalDateTime;
 @ApplicationScoped
 public class EcoScoreCalculator {
 
-    private static final Logger LOG = Logger.getLogger(ConsumptionConsumer.class);
+    private static final double PEAK_THRESHOLD_WATTS = 150.0;
+    private static final int WORK_START_HOUR = 8;
+    private static final int WORK_END_HOUR = 19;
 
-    @Inject
-    EcoScoreCalculator calculator;
+    public EcoScore calculate(ConsumptionEvent event, double expectedProfileWatts) {
+        EcoScore score = new EcoScore();
+        ConsumptionEvent.Data data = event.data;
 
-    @Incoming("consumption-in")
-    @Blocking
-    @Transactional
-    public void process(ConsumptionEvent event) {
-        if (!"consumption.ingested".equals(event.eventType)) {
-            return; // On ignore les autres types d'événements
-        }
+        score.deviceId = data.deviceId;
+        score.calculatedAt = LocalDateTime.now();
+        score.status = data.status;
 
-        LOG.infof("⚡ Event reçu pour device %s", event.data.deviceId);
+        score.efficiencyScore = calculateEfficiency(data.powerWatts, expectedProfileWatts);
+        score.idleScore = ("IDLE".equalsIgnoreCase(data.status)) ? 10 : 25;
+        int peakCount = (data.powerWatts > PEAK_THRESHOLD_WATTS) ? 1 : 0;
+        score.peakScore = 20 - (peakCount * 5);
+        int currentHour = event.timestamp.getHour();
+        boolean isOffHours = currentHour < WORK_START_HOUR || currentHour > WORK_END_HOUR;
+        score.offHoursScore = isOffHours ? 5 : 25;
 
-        // TODO: Appeler GET /api/v1/devices/{deviceId} (de Dev 2) pour avoir le expectedProfileWatts
-        // Pour l'instant on MOCK la valeur "Profil développeur"
-        double expectedWatts = 65.0;
+        score.score = score.efficiencyScore + score.idleScore + score.peakScore + score.offHoursScore;
+        score.grade = assignGrade(score.score);
 
-        EcoScore score = calculator.calculate(event, expectedWatts);
-        score.persist();
-
-        LOG.infof("✅ EcoScore calculé: %d/100 (Grade %s)", score.score, score.grade);
-
-        // TODO: Envoyer l'event "analytics.ecoscore.updated" vers le topic "analytics.events"
+        return score;
     }
 
     private int calculateEfficiency(double real, double expected) {
         if (expected == 0) return 0;
         double ratio = real / expected;
-        if (ratio <= 1.0) return (int) (30 * (1 - (ratio * 0.2)));
-        return (int) Math.max(0, 30 - ((ratio - 1.0) * 60));
+        if (ratio <= 1.0) {
+            return (int) (30 * (1 - (ratio * 0.2)));
+        } else {
+            return (int) Math.max(0, 30 - ((ratio - 1.0) * 60));
+        }
     }
 
     private String assignGrade(int s) {
