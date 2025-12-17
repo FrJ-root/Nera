@@ -12,3 +12,4 @@ public class DeviceProfileDto {
         public double expectedPowerWatts;
     }
 }
+
