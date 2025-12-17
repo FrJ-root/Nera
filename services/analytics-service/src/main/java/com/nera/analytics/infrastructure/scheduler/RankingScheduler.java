@@ -43,7 +43,7 @@ public class RankingScheduler {
             ApplicationRanking rankingEntry = new ApplicationRanking();
             // On a besoin de companyId, on le prend du premier enregistrement trouvé
             // C'est une simplification, en vrai on devrait grouper par companyId aussi
-            ApplicationAnalytics.find("appName", app.name).firstResultOptional().ifPresent(a -> rankingEntry.companyId = a.companyId);
+            ApplicationAnalytics.<ApplicationAnalytics>find("appName", app.name).firstResultOptional().ifPresent(a -> rankingEntry.companyId = a.companyId);
 
             rankingEntry.appName = app.name;
             rankingEntry.rank = rank++;

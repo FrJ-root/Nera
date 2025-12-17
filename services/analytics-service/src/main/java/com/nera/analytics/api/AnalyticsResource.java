@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.nera.analytics.infrastructure.scheduler.RankingScheduler;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.core.Response;
 
 @Path("/api/v1/analytics")
 @Produces(MediaType.APPLICATION_JSON)
