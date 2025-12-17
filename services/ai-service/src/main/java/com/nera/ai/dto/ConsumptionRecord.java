@@ -1,10 +1,9 @@
 package com.nera.ai.dto;
 
 import java.time.Instant;
-import java.util.UUID;
 
 public class ConsumptionRecord {
-    public UUID deviceId;
+    public String deviceId; // CHANGED from UUID to String
     public Instant timestamp;
     public double powerUsageWatts;
     public double cpuUsagePercent;
