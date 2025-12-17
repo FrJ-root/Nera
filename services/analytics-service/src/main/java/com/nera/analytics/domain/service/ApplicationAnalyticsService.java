@@ -13,31 +13,27 @@ import java.util.UUID;
 public class ApplicationAnalyticsService {
 
     // Ce service gère la mise à jour des statistiques d'utilisation des applications.
-
     @Transactional
-    public void processApplicationUsage(ConsumptionEvent.Data data) {
+    public void processApplicationUsage(ConsumptionEvent event) {
+        ConsumptionEvent.Data data = event.data; // On récupère "data"
+
         if (data.applications == null || data.applications.isEmpty()) {
-            return; // Pas d'applications dans cet événement, on ne fait rien.
+            return;
         }
 
-        // On définit la période d'agrégation (ex: "2025-12" pour le mois)
-        String currentPeriod = data.timestamp.format(DateTimeFormatter.ofPattern("yyyy-MM"));
+        // On utilise le timestamp de l'événement principal
+        String currentPeriod = event.timestamp.format(DateTimeFormatter.ofPattern("yyyy-MM"));
 
         for (ConsumptionEvent.Application appUsage : data.applications) {
-
-            // On cherche s'il existe déjà une entrée pour cette application, sur ce device, pour ce mois.
-            // C'est plus précis que de chercher juste par nom d'app.
             Optional<ApplicationAnalytics> existingRecord = ApplicationAnalytics
                     .find("appName = ?1 and deviceId = ?2 and period = ?3",
                             appUsage.name, data.deviceId, currentPeriod)
                     .firstResultOptional();
 
             if (existingRecord.isPresent()) {
-                // MISE À JOUR : L'enregistrement existe, on ajoute les nouvelles valeurs.
                 ApplicationAnalytics analytics = existingRecord.get();
                 updateExistingRecord(analytics, appUsage);
             } else {
-                // CRÉATION : C'est la première fois qu'on voit cette app ce mois-ci.
                 ApplicationAnalytics newAnalytics = createNewRecord(appUsage, data, currentPeriod);
                 newAnalytics.persist();
             }

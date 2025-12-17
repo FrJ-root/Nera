@@ -1,6 +1,7 @@
 package com.nera.analytics.infrastructure.messaging;
 
 import com.nera.analytics.domain.model.EcoScore;
+import com.nera.analytics.domain.service.ApplicationAnalyticsService;
 import com.nera.analytics.domain.service.EcoScoreCalculator;
 import com.nera.analytics.infrastructure.client.ConsumptionServiceClient;
 import com.nera.analytics.infrastructure.client.dto.DeviceProfileDto;
@@ -26,46 +27,51 @@ public class ConsumptionConsumer {
     EcoScoreCalculator calculator;
 
     @Inject
-    @RestClient // Injection du client pour appeler Dev 2
+    @RestClient
     ConsumptionServiceClient consumptionClient;
 
     @Inject
-    @Channel("analytics-out") // Canal de sortie défini dans application.properties
+    @Channel("analytics-out")
     Emitter<EcoScoreUpdatedEvent> eventEmitter;
+
+    @Inject
+    ApplicationAnalyticsService appAnalyticsService;
 
     @Incoming("consumption-in")
     @Blocking
     @Transactional
     public void process(ConsumptionEvent event) {
         if (!"consumption.ingested".equals(event.eventType)) {
-            return; // On ignore les autres types d'événements
+            return;
         }
 
         LOG.infof("⚡ Event reçu pour device %s", event.data.deviceId);
 
+        // --- TRAITEMENT DE L'ECO-SCORE ---
         try {
-            // 1. RÉCUPÉRER LE PROFIL (Appel API vers Dev 2)
             DeviceProfileDto deviceProfile = consumptionClient.getDeviceProfile(event.data.deviceId);
             double expectedWatts = deviceProfile.profile.expectedPowerWatts;
-            LOG.infof("Profil récupéré pour %s. Consommation attendue: %.2f W", deviceProfile.name, expectedWatts);
-
-            // 2. RÉCUPÉRER LE SCORE PRÉCÉDENT
             Optional<EcoScore> previousScoreOpt = EcoScore.find("deviceId = ?1 order by calculatedAt desc", event.data.deviceId).firstResultOptional();
             Integer previousScoreValue = previousScoreOpt.map(s -> s.score).orElse(null);
 
-            // 3. CALCULER LE NOUVEAU SCORE
             EcoScore newScore = calculator.calculate(event, expectedWatts);
             newScore.persist();
             LOG.infof("✅ EcoScore calculé: %d/100 (Grade %s)", newScore.score, newScore.grade);
 
-            // 4. PUBLIER LE NOUVEAU SCORE SUR KAFKA
             EcoScoreUpdatedEvent outgoingEvent = new EcoScoreUpdatedEvent(newScore, previousScoreValue);
             eventEmitter.send(outgoingEvent);
             LOG.infof("🚀 Event 'analytics.ecoscore.updated' publié sur Kafka.");
-
         } catch (Exception e) {
-            LOG.errorf(e, "❌ Erreur critique lors du traitement du device %s", event.data.deviceId);
-            // Ici, on pourrait envoyer le message dans une "Dead Letter Queue" (DLQ)
+            LOG.errorf(e, "❌ Erreur lors du traitement de l'Eco-Score pour le device %s. L'analyse des applications continue.", event.data.deviceId);
+        }
+
+        // --- TRAITEMENT DES APPLICATIONS ---
+        try {
+            appAnalyticsService.processApplicationUsage(event);
+            LOG.infof("📈 Données pour %d application(s) traitées.",
+                    event.data.applications != null ? event.data.applications.size() : 0);
+        } catch (Exception e) {
+            LOG.errorf(e, "❌ Erreur lors du traitement des applications pour le device %s.", event.data.deviceId);
         }
     }
 }
