@@ -7,7 +7,6 @@ import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
-import java.util.UUID;
 
 @ApplicationScoped
 public class ApplicationAnalyticsService {
