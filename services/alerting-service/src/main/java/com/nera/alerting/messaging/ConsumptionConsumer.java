@@ -1,24 +1,23 @@
 package com.nera.alerting.messaging;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nera.alerting.dto.AlertEvent;
-import com.nera.alerting.dto.ConsumptionRecord;
-import com.nera.alerting.model.Alert;
-import com.nera.alerting.model.AlertRule;
-import com.nera.alerting.model.enums.AlertStatus;
-import io.quarkus.mailer.Mail;
-import io.quarkus.mailer.reactive.ReactiveMailer; // UPDATED IMPORT
-import io.smallrye.common.annotation.Blocking;
-import jakarta.enterprise.context.ApplicationScoped;
+import java.util.List;
 import jakarta.inject.Inject;
+import io.quarkus.mailer.Mail;
+import org.jboss.logging.Logger;
+import com.nera.alerting.model.Alert;
+import com.nera.alerting.dto.AlertEvent;
+import com.nera.alerting.model.AlertRule;
 import jakarta.transaction.Transactional;
+import io.smallrye.common.annotation.Blocking;
+import com.nera.alerting.dto.ConsumptionRecord;
+import com.nera.alerting.model.enums.AlertStatus;
+import io.quarkus.mailer.reactive.ReactiveMailer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.enterprise.context.ApplicationScoped;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.eclipse.microprofile.reactive.messaging.Channel;
 import org.eclipse.microprofile.reactive.messaging.Emitter;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
-import org.jboss.logging.Logger;
-
-import java.util.List;
 
 @ApplicationScoped
 public class ConsumptionConsumer {
@@ -29,7 +28,7 @@ public class ConsumptionConsumer {
     ObjectMapper objectMapper;
 
     @Inject
-    ReactiveMailer reactiveMailer; // UPDATED: Using Reactive Mailer
+    ReactiveMailer reactiveMailer;
 
     @Inject
     @Channel("alerts-out")
@@ -41,7 +40,6 @@ public class ConsumptionConsumer {
     public void consume(String message) {
         try {
             ConsumptionRecord record = objectMapper.readValue(message, ConsumptionRecord.class);
-            // LOG.debugf("Analyzing metrics for device %s", record.deviceId); // Reduced noise
 
             checkRules(record);
 
@@ -74,7 +72,6 @@ public class ConsumptionConsumer {
     private void createAndDispatchAlert(AlertRule rule, ConsumptionRecord record, double value) {
         LOG.infof("🚨 ALERT! Rule '%s' violated by Device %s (Value: %.2f)", rule.name, record.deviceId, value);
 
-        // 1. Save to Database (Sync/Blocking)
         Alert alert = new Alert();
         alert.deviceId = record.deviceId;
         alert.severity = rule.severity;
@@ -84,7 +81,6 @@ public class ConsumptionConsumer {
                 rule.conditionMetric, value, rule.conditionValue);
         alert.persist();
 
-        // 2. Send to Kafka (Sync/Blocking)
         AlertEvent event = new AlertEvent(alert.id, record.deviceId, rule.severity.name(), alert.message, value);
         try {
             alertEmitter.send(objectMapper.writeValueAsString(event));
@@ -92,8 +88,6 @@ public class ConsumptionConsumer {
             LOG.error("Failed to serialize alert event", e);
         }
 
-        // 3. Send Email (ASYNC - Fire and Forget)
-        // This ensures the DB Transaction doesn't wait for the slow Mail server
         reactiveMailer.send(Mail.withText("admin@nera.com", "NERA Alert: " + rule.name, alert.message))
                 .subscribe().with(
                         success -> LOG.info("📧 Email sent successfully"),
