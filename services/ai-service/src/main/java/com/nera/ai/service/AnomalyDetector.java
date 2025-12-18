@@ -21,16 +21,12 @@ public class AnomalyDetector {
 
     public AnomalyRecord analyze(ConsumptionRecord record) {
         try {
-            // 1. Convert Record to String for the AI
             String recordJson = objectMapper.writeValueAsString(record);
 
-            // 2. Ask the AI
-            LOG.info("🤖 Asking AI to analyze device: " + record.deviceId);
+            LOG.info("Asking AI to analyze device: " + record.deviceId);
 
-            // This is the method that was failing
             String response = aiAssistant.analyze(recordJson);
 
-            // 3. Parse AI Response
             JsonNode jsonResponse = objectMapper.readTree(response);
             boolean isAnomaly = jsonResponse.get("isAnomaly").asBoolean();
 
@@ -38,7 +34,7 @@ public class AnomalyDetector {
                 String reason = jsonResponse.get("reason").asText();
                 double confidence = jsonResponse.get("confidence").asDouble();
 
-                LOG.warnf("⚠️ AI Detected Anomaly! %s (Confidence: %.2f)", reason, confidence);
+                LOG.warnf("AI Detected Anomaly! %s (Confidence: %.2f)", reason, confidence);
 
                 return new AnomalyRecord(
                         record.deviceId,
@@ -54,6 +50,6 @@ public class AnomalyDetector {
             LOG.error("Failed to analyze with AI", e);
         }
 
-        return null; // No anomaly detected
+        return null;
     }
 }

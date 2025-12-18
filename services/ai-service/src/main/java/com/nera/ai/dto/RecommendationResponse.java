@@ -12,7 +12,7 @@ public class RecommendationResponse {
     public static class Recommendation {
         public String title;
         public String description;
-        public int priority; // 1 = High
+        public int priority;
         public double potentialSavingKwh;
 
         public Recommendation(String title, String description, int priority, double saved) {

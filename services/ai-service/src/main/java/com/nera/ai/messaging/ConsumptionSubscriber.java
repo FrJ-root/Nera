@@ -6,7 +6,7 @@ import com.nera.ai.dto.ConsumptionRecord;
 import com.nera.ai.service.AnomalyDetector;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.context.control.ActivateRequestContext; // IMPORT THIS
+import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.reactive.messaging.Channel;
 import org.eclipse.microprofile.reactive.messaging.Emitter;
@@ -30,18 +30,17 @@ public class ConsumptionSubscriber {
 
     @Incoming("consumption-in")
     @Blocking
-    @ActivateRequestContext // FIX: Keeps the AI bean alive
+    @ActivateRequestContext
     public void process(String message) {
         try {
             ConsumptionRecord record = objectMapper.readValue(message, ConsumptionRecord.class);
 
-            // Ask the AI
             AnomalyRecord anomaly = anomalyDetector.analyze(record);
 
             if (anomaly != null) {
                 String json = objectMapper.writeValueAsString(anomaly);
                 anomalyEmitter.send(json);
-                LOG.infof("🚀 Published Anomaly Event for device %s", record.deviceId);
+                LOG.infof("Published Anomaly Event for device %s", record.deviceId);
             }
 
         } catch (Exception e) {

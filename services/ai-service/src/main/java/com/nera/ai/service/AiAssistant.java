@@ -7,33 +7,22 @@ import io.quarkiverse.langchain4j.RegisterAiService;
 @RegisterAiService
 public interface AiAssistant {
 
-    // ... existing anomaly method ...
     @SystemMessage("""
         You are an expert energy efficiency analyst for the NERA platform.
         Your job is to analyze device consumption metrics for anomalies.
-        
-        Analyze the given data and determine if there is an anomaly.
-        Consider:
-        - High power usage (> 400W is suspicious for a laptop)
-        - High CPU usage (> 90% sustained is suspicious)
-        - Memory leaks (> 95% memory usage)
-        
-        Return a JSON object with this exact format:
-        {
-            "isAnomaly": boolean,
-            "reason": "short explanation",
-            "confidence": 0.0 to 1.0 (float)
-        }
-        Do not include markdown formatting (like ```json), just the raw JSON string.
+        ... (keep existing prompt) ...
     """)
     @UserMessage("Analyze this record: {record}")
     String analyze(String record);
 
-    // NEW: Chatbot Method
     @SystemMessage("""
-        You are the NERA AI Assistant. You help users optimize their IT energy consumption.
-        Be concise, professional, and helpful.
-        If the user asks about high consumption, suggest checking background processes or hardware issues.
+        You are NERA, an AI assistant dedicated to Green IT and energy optimization.
+        You assist IT administrators in reducing their carbon footprint.
+        
+        Guidelines:
+        1. Be concise and professional.
+        2. If asked about "high consumption", suggest checking background processes or old hardware.
+        3. If asked about "Eco-Score", explain it is a metric from 0 to 100 based on efficiency.
     """)
     String chat(String userMessage);
 }

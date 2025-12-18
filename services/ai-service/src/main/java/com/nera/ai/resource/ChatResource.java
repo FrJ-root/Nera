@@ -1,7 +1,5 @@
 package com.nera.ai.resource;
 
-import com.nera.ai.dto.ChatRequest;
-import com.nera.ai.dto.ChatResponse;
 import com.nera.ai.service.AiAssistant;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -16,17 +14,16 @@ public class ChatResource {
     @Inject
     AiAssistant aiAssistant;
 
+    public record ChatRequest(String message, String conversationId) {}
+    public record ChatResponse(String response, List<String> suggestedActions) {}
+
     @POST
     public ChatResponse chat(ChatRequest request) {
-        // 1. Get answer from AI
-        String aiReply = aiAssistant.chat(request.message);
+        String answer = aiAssistant.chat(request.message);
 
-        // 2. Create static suggestions (Phase 1) - later AI can generate these too
-        List<ChatResponse.SuggestedAction> actions = List.of(
-                new ChatResponse.SuggestedAction("VIEW_DASHBOARD", "View Dashboard"),
-                new ChatResponse.SuggestedAction("OPTIMIZE_DEVICES", "Optimize Devices")
+        return new ChatResponse(
+                answer,
+                List.of("View Dashboard", "Check Anomalies")
         );
-
-        return new ChatResponse(aiReply, actions);
     }
 }
