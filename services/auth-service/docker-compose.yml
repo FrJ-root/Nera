@@ -32,7 +32,7 @@ services:
       SMALLRYE_JWT_SIGN_KEY: "my-super-secret-key-that-is-at-least-32-characters-long-for-hs256"
 
       # Application configuration
-      QUARKUS_HTTP_PORT: 8080
+      QUARKUS_HTTP_PORT: 8081
       QUARKUS_LOG_LEVEL: INFO
     ports:
       - "8080:8080"
