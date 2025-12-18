@@ -16,7 +16,11 @@ public class Anomaly extends PanacheEntityBase {
     @Column(nullable = false)
     public UUID deviceId;
 
+    public UUID companyId;
+
     public String appName;
+
+    public String category;
 
     // On utilise les Enums externes
     // STRING est important pour lire "CRITICAL" dans la BDD au lieu de "0"
@@ -28,6 +32,11 @@ public class Anomaly extends PanacheEntityBase {
 
     public Double currentValue;
     public Double expectedValue;
+
+    // Z-score MAD fields
+    public Double zScore;
+    public Double deviationPercent;
+    public String period;
 
     public LocalDateTime detectedAt;
 }

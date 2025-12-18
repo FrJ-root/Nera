@@ -2,9 +2,11 @@ package com.nera.analytics.infrastructure.messaging;
 
 import com.nera.analytics.domain.model.EcoScore;
 import com.nera.analytics.domain.service.ApplicationAnalyticsService;
+import com.nera.analytics.domain.service.ApplicationAnomalyDetector;
 import com.nera.analytics.domain.service.EcoScoreCalculator;
 import com.nera.analytics.infrastructure.client.ConsumptionServiceClient;
 import com.nera.analytics.infrastructure.client.dto.DeviceProfileDto;
+import com.nera.analytics.infrastructure.messaging.dto.AppHighConsumptionEvent;
 import com.nera.analytics.infrastructure.messaging.dto.ConsumptionEvent;
 import com.nera.analytics.infrastructure.messaging.dto.EcoScoreUpdatedEvent;
 import io.smallrye.reactive.messaging.annotations.Blocking;
@@ -16,6 +18,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.jboss.logging.Logger;
+
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -35,7 +40,14 @@ public class ConsumptionConsumer {
     Emitter<EcoScoreUpdatedEvent> eventEmitter;
 
     @Inject
+    @Channel("analytics-out")
+    Emitter<AppHighConsumptionEvent> anomalyEventEmitter;
+
+    @Inject
     ApplicationAnalyticsService appAnalyticsService;
+
+    @Inject
+    ApplicationAnomalyDetector anomalyDetector;
 
     @Incoming("consumption-in")
     @Blocking
@@ -51,7 +63,8 @@ public class ConsumptionConsumer {
         try {
             DeviceProfileDto deviceProfile = consumptionClient.getDeviceProfile(event.data.deviceId);
             double expectedWatts = deviceProfile.profile.expectedPowerWatts;
-            Optional<EcoScore> previousScoreOpt = EcoScore.find("deviceId = ?1 order by calculatedAt desc", event.data.deviceId).firstResultOptional();
+            Optional<EcoScore> previousScoreOpt = EcoScore
+                    .find("deviceId = ?1 order by calculatedAt desc", event.data.deviceId).firstResultOptional();
             Integer previousScoreValue = previousScoreOpt.map(s -> s.score).orElse(null);
 
             EcoScore newScore = calculator.calculate(event, expectedWatts);
@@ -62,7 +75,9 @@ public class ConsumptionConsumer {
             eventEmitter.send(outgoingEvent);
             LOG.infof("🚀 Event 'analytics.ecoscore.updated' publié sur Kafka.");
         } catch (Exception e) {
-            LOG.errorf(e, "❌ Erreur lors du traitement de l'Eco-Score pour le device %s. L'analyse des applications continue.", event.data.deviceId);
+            LOG.errorf(e,
+                    "❌ Erreur lors du traitement de l'Eco-Score pour le device %s. L'analyse des applications continue.",
+                    event.data.deviceId);
         }
 
         // --- TRAITEMENT DES APPLICATIONS ---
@@ -72,6 +87,21 @@ public class ConsumptionConsumer {
                     event.data.applications != null ? event.data.applications.size() : 0);
         } catch (Exception e) {
             LOG.errorf(e, "❌ Erreur lors du traitement des applications pour le device %s.", event.data.deviceId);
+        }
+
+        // --- DÉTECTION D'ANOMALIES (Z-score MAD) ---
+        try {
+            String currentPeriod = event.timestamp.format(DateTimeFormatter.ofPattern("yyyy-MM"));
+            List<AppHighConsumptionEvent> anomalies = anomalyDetector.detectHighConsumptionAnomalies(
+                    event.data.companyId, currentPeriod);
+
+            for (AppHighConsumptionEvent anomalyEvent : anomalies) {
+                anomalyEventEmitter.send(anomalyEvent);
+                LOG.warnf("🚨 Event 'analytics.app.high_consumption' publié pour %s (Z-score critique)",
+                        anomalyEvent.data.appName);
+            }
+        } catch (Exception e) {
+            LOG.errorf(e, "❌ Erreur lors de la détection d'anomalies pour la company %s.", event.data.companyId);
         }
     }
 }
