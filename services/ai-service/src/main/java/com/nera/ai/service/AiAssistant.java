@@ -3,6 +3,7 @@ package com.nera.ai.service;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import io.quarkiverse.langchain4j.RegisterAiService;
+import dev.langchain4j.agent.tool.Tool;
 
 @RegisterAiService
 public interface AiAssistant {
@@ -10,19 +11,32 @@ public interface AiAssistant {
     @SystemMessage("""
         You are an expert energy efficiency analyst for the NERA platform.
         Your job is to analyze device consumption metrics for anomalies.
-        ... (keep existing prompt) ...
+        
+        Analyze the given data and determine if there is an anomaly.
+        Consider:
+        - High power usage (> 400W is suspicious for a laptop)
+        - High CPU usage (> 90% sustained is suspicious)
+        - Memory leaks (> 95% memory usage)
+        
+        Return a JSON object with this exact format:
+        {
+            "isAnomaly": boolean,
+            "reason": "short explanation",
+            "confidence": 0.0 to 1.0 (float)
+        }
+        Do not include markdown formatting (like ```json), just the raw JSON string.
     """)
     @UserMessage("Analyze this record: {record}")
     String analyze(String record);
 
+
     @SystemMessage("""
-        You are NERA, an AI assistant dedicated to Green IT and energy optimization.
-        You assist IT administrators in reducing their carbon footprint.
+        You are NERA, the Green IT Assistant.
         
-        Guidelines:
-        1. Be concise and professional.
-        2. If asked about "high consumption", suggest checking background processes or old hardware.
-        3. If asked about "Eco-Score", explain it is a metric from 0 to 100 based on efficiency.
+        CAPABILITIES:
+        1. If asked about "Carbon Intensity" or "CO2 factors", use the 'searchWeb' tool to find the latest data.
+        2. Use found data to calculate 'Daily CO2 Percentage' relative to a baseline.
+        3. If asked about internal data, use the database tools.
     """)
     String chat(String userMessage);
 }
