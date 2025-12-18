@@ -1,42 +1,33 @@
 version: '3.8'
 
-networks:
-  nera-network:
-    driver: bridge
-    name: nera-network
-
 services:
-
-  # ═══════════════════════════════════════════════════════════════════════════
-  # 🚀 AUTH SERVICE - Quarkus Application
-  # ═══════════════════════════════════════════════════════════════════════════
-  auth-service:
-    build:
-      context: ./
-      dockerfile: Dockerfile
-    container_name: nera-auth-service
+  auth-service-dev:
+    image: maven:3.9.9-eclipse-temurin-17
+    container_name: dev-auth-service
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven_repo:/root/.m2
+    command: mvn quarkus:dev -Dquarkus.http.host=0.0.0.0 -Ddebug=5010 -Dquarkus.analytics.disabled=true
+    ports:
+      - "8081:8081"
+      - "5010:5010"
     environment:
-      # Database configuration
-      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/nera_auth
+      QUARKUS_HTTP_PORT: 8081
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://nera-postgres:5432/nera_auth
       QUARKUS_DATASOURCE_USERNAME: nera
       QUARKUS_DATASOURCE_PASSWORD: nera_password
-
-      # Redis configuration
-      QUARKUS_REDIS_HOSTS: redis://redis:6379
+      QUARKUS_REDIS_HOSTS: redis://nera-redis:6379
       QUARKUS_REDIS_PASSWORD: nera_redis_password
-
-      # JWT configuration - HS256 (Symmetric Key)
-      MP_JWT_VERIFY_PUBLICKEY_ALGORITHM: HS256
-      MP_JWT_VERIFY_SECRETKEY: "my-super-secret-key-that-is-at-least-32-characters-long-for-hs256"
-      SMALLRYE_JWT_SIGN_KEY_ALGORITHM: HS256
-      SMALLRYE_JWT_SIGN_KEY: "my-super-secret-key-that-is-at-least-32-characters-long-for-hs256"
-
-      # Application configuration
-      QUARKUS_HTTP_PORT: 8081
-      QUARKUS_LOG_LEVEL: INFO
-    ports:
-      - "8080:8080"
-
     networks:
       - nera-network
-    restart: unless-stopped
+
+networks:
+  nera-network:
+    external: true
+    name: nera-network
+
+volumes:
+  maven_repo:
+    external: true
+    name: nera-maven-cache

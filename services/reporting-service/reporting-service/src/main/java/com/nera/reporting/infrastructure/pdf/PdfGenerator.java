@@ -107,14 +107,17 @@ public class PdfGenerator {
         pdf.append("└─────────────────────────────────────────────────────────────────────────┘\n\n");
 
         pdf.append("┌─────────────────────────────────────────────────────────────────────────┐\n");
-        pdf.append("│ 💡 RECOMMANDATIONS PRIORITAIRES                                        │\n");
+        pdf.append("│ 💡 ECO-INTELLIGENCE : RECOMMANDATIONS IA                               │\n");
         pdf.append("├─────────────────────────────────────────────────────────────────────────┤\n");
         pdf.append("│                                                                         │\n");
-        pdf.append("│  1. Optimiser la gestion de veille pour PC-DEV-042 (-22% possible)    │\n");
-        pdf.append("│  2. Mettre à jour 12 devices avec matériel > 5 ans                    │\n");
-        pdf.append("│  3. Former utilisateurs sur bonnes pratiques énergie                   │\n");
-        pdf.append("│  4. Activer mode éco sur 15 écrans haute consommation                 │\n");
-        pdf.append("│  5. Planifier extinctions automatiques hors heures de travail          │\n");
+        pdf.append("│  1. OPTIMISATION VEILLE : PC-DEV-042 pourrait économiser 22% d'énergie  │\n");
+        pdf.append("│     en ajustant ses paramètres de veille profonde.                      │\n");
+        pdf.append("│  2. RÉDUCTION CO2 : Privilégier les mises à jour logicielles entre     │\n");
+        pdf.append("│     12h et 14h (pic de production d'énergie solaire sur le réseau).     │\n");
+        pdf.append("│  3. GAMIFICATION : Lancez un défi 'Écran Noir' le vendredi après-midi  │\n");
+        pdf.append("│     pour augmenter l'engagement de +15%.                               │\n");
+        pdf.append("│  4. HARDWARE : Le remplacement de 5 laptops de plus de 4 ans           │\n");
+        pdf.append("│     amortirait son bilan carbone en seulement 14 mois.                 │\n");
         pdf.append("│                                                                         │\n");
         pdf.append("└─────────────────────────────────────────────────────────────────────────┘\n\n");
 
@@ -199,14 +202,15 @@ public class PdfGenerator {
         pdf.append("└─────────────────────────────────────────────────────────────────────────┘\n\n");
 
         pdf.append("┌─────────────────────────────────────────────────────────────────────────┐\n");
-        pdf.append("│ 🎯 OBJECTIFS 2026                                                       │\n");
+        pdf.append("│ 💡 STRATÉGIE ECO-INTELLIGENCE                                         │\n");
         pdf.append("├─────────────────────────────────────────────────────────────────────────┤\n");
         pdf.append("│                                                                         │\n");
-        pdf.append("│  • Réduire émissions CO₂ de 25% supplémentaires                       │\n");
-        pdf.append("│  • Former 100% des collaborateurs au Green IT                          │\n");
-        pdf.append("│  • Obtenir certification ISO 14001                                      │\n");
-        pdf.append("│  • Atteindre 95% devices avec Eco-Score > 75                           │\n");
-        pdf.append("│  • Publier rapport CSRD complet conforme                               │\n");
+        pdf.append("│  • TRAJECTOIRE : Pour atteindre le Net Zero 2030, une réduction        │\n");
+        pdf.append("│    constante de 7%/an de l'intensité carbone IT est requise.           │\n");
+        pdf.append("│  • INNOVATION : Déploiement de l'agent cognitif sur 100% du parc       │\n");
+        pdf.append("│    pour une visibilité granulaire (Scope 3 inclus).                    │\n");
+        pdf.append("│  • ENGAGEMENT : Le score social (S) est corrélé positivement à la      │\n");
+        pdf.append("│    performance énergétique globale (+12% d'économie via nudges).       │\n");
         pdf.append("│                                                                         │\n");
         pdf.append("└─────────────────────────────────────────────────────────────────────────┘\n\n");
 
@@ -327,7 +331,8 @@ public class PdfGenerator {
         pdf.append("═══════════════════════════════════════════════════════════════════════════\n");
         pdf.append("Rapport généré par NERA Analytics Engine v1.0\n");
         pdf.append("Analyse basée sur 168 heures de monitoring continu\n");
-        pdf.append("Prochaine analyse recommandée : ").append(report.getCreatedAt().plusDays(7).format(FORMATTER)).append("\n");
+        pdf.append("Prochaine analyse recommandée : ").append(report.getCreatedAt().plusDays(7).format(FORMATTER))
+                .append("\n");
         pdf.append("═══════════════════════════════════════════════════════════════════════════\n");
 
         return renderAsPdf(pdf.toString());
@@ -373,14 +378,16 @@ public class PdfGenerator {
     }
 
     /**
-     * Supprime / remplace les caractères non compatibles avec la police PDF de base.
+     * Supprime / remplace les caractères non compatibles avec la police PDF de
+     * base.
      * On garde uniquement l'ASCII imprimable pour éviter les erreurs PDFBox.
      */
     private String sanitizeForPdf(String line) {
         if (line == null) {
             return "";
         }
-        // Remplace les tabulations par des espaces puis filtre les caractères non ASCII imprimables
+        // Remplace les tabulations par des espaces puis filtre les caractères non ASCII
+        // imprimables
         String noTabs = line.replace("\t", "    ");
         return noTabs.replaceAll("[^\\x20-\\x7E]", " ");
     }

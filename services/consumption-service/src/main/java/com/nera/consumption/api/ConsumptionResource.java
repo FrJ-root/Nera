@@ -1,24 +1,24 @@
-package com. nera.consumption. api;
+package com.nera.consumption.api;
 
-import com.nera.consumption.api.dto. IngestRequest;
-import com. nera.consumption. api.dto.IngestResponse;
-import com.nera. consumption.domain.service.DeviceService;
-import com.nera. consumption.domain.service. IngestionService;
+import com.nera.consumption.api.dto.IngestRequest;
+import com.nera.consumption.api.dto.IngestResponse;
+import com.nera.consumption.domain.service.DeviceService;
+import com.nera.consumption.domain.service.IngestionService;
 import jakarta.inject.Inject;
-import jakarta.ws. rs.*;
-import jakarta.ws.rs. core.MediaType;
-import jakarta.ws.rs. core.Response;
-import org.jboss.logging. Logger;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import org.jboss.logging.Logger;
 import java.time.LocalDateTime;
-import java. util.UUID;
+import java.util.UUID;
 
 /**
  * CONTROLLER: ConsumptionResource
  *
  * Endpoints:
- * - POST /api/v1/consumption/ingest  → Reçoit les données de l'Agent
- * - GET  /api/v1/consumption/device/{id} → Historique de consommation
- * - GET  /api/v1/consumption/health  → Health check
+ * - POST /api/v1/consumption/ingest → Reçoit les données de l'Agent
+ * - GET /api/v1/consumption/device/{id} → Historique de consommation
+ * - GET /api/v1/consumption/health → Health check
  *
  * C'est l'API principale appelée par l'Agent Shell (DEV 1)
  */
@@ -27,7 +27,7 @@ import java. util.UUID;
 @Consumes(MediaType.APPLICATION_JSON)
 public class ConsumptionResource {
 
-    private static final Logger LOG = Logger. getLogger(ConsumptionResource.class);
+    private static final Logger LOG = Logger.getLogger(ConsumptionResource.class);
 
     @Inject
     IngestionService ingestionService;
@@ -35,18 +35,22 @@ public class ConsumptionResource {
     @Inject
     DeviceService deviceService;
 
+    @Inject
+    @org.eclipse.microprofile.rest.client.inject.RestClient
+    com.nera.consumption.infrastructure.client.AuthServiceClient authClient;
+
     /**
      * POST /api/v1/consumption/ingest
      *
      * Endpoint principal appelé par l'Agent Shell pour envoyer les données.
      *
      * Headers attendus:
-     * - X-API-Key:  clé API pour authentification (validée par DEV 1)
+     * - X-API-Key: clé API pour authentification (validée par DEV 1)
      * - X-Device-ID: ID du device qui envoie les données
      *
-     * Body:  IngestRequest (CPU, RAM, Power, Applications)
+     * Body: IngestRequest (CPU, RAM, Power, Applications)
      *
-     * Response:  IngestResponse (status, recordId, energyKwh)
+     * Response: IngestResponse (status, recordId, energyKwh)
      */
     @POST
     @Path("/ingest")
@@ -62,48 +66,25 @@ public class ConsumptionResource {
             // ============================================
             // VALIDATION DE L'API KEY
             // ============================================
-            // TODO: Appeler Auth Service (DEV 1) pour valider l'API Key
-            // Pour l'instant, on accepte toutes les requêtes en mode dev
+            if (apiKey == null || apiKey.isEmpty()) {
+                return Response.status(Response.Status.UNAUTHORIZED)
+                        .entity(IngestResponse.error("Missing API key"))
+                        .build();
+            }
 
-            /*
-            // Code à activer quand DEV 1 aura terminé Auth Service:
-            AuthValidationResponse validation = authClient.validateApiKey(apiKey);
-            if (! validation.isValid()) {
-                LOG.warnf("❌ Invalid API Key for device:  %s", deviceIdHeader);
-                return Response.status(Response.Status. UNAUTHORIZED)
+            com.nera.consumption.api.dto.AuthValidationResponse validation = authClient.validateApiKey(apiKey);
+
+            if (validation == null || !Boolean.TRUE.equals(validation.getValid())) {
+                LOG.warnf("❌ Invalid API Key: %s", apiKey);
+                return Response.status(Response.Status.UNAUTHORIZED)
                         .entity(IngestResponse.error("Invalid API key"))
                         .build();
             }
-            UUID deviceId = UUID. fromString(validation.getDeviceId());
+
+            UUID deviceId = UUID.fromString(validation.getDeviceId());
             UUID companyId = UUID.fromString(validation.getCompanyId());
-            */
 
-            // ============================================
-            // MODE DÉVELOPPEMENT (sans Auth Service)
-            // ============================================
-            UUID deviceId;
-            UUID companyId;
-
-            // Récupérer le deviceId depuis le header ou le body
-            if (deviceIdHeader != null && ! deviceIdHeader.isEmpty()) {
-                try {
-                    deviceId = UUID.fromString(deviceIdHeader);
-                } catch (IllegalArgumentException e) {
-                    // Si ce n'est pas un UUID valide, générer un nouveau
-                    deviceId = UUID.randomUUID();
-                }
-            } else if (request.getDeviceId() != null && !request.getDeviceId().isEmpty()) {
-                try {
-                    deviceId = UUID.fromString(request.getDeviceId());
-                } catch (IllegalArgumentException e) {
-                    deviceId = UUID.randomUUID();
-                }
-            } else {
-                deviceId = UUID.randomUUID();
-            }
-
-            // Company ID par défaut pour le mode dev
-            companyId = UUID.randomUUID();
+            LOG.infof("🔑 Auth successful | Device: %s | Company: %s", deviceId, companyId);
 
             // ============================================
             // TRAITEMENT DES DONNÉES
@@ -115,18 +96,18 @@ public class ConsumptionResource {
             // ============================================
             if ("accepted".equals(response.getStatus())) {
                 LOG.infof("✅ Ingest successful | Record:  %s | Energy: %.6f kWh | Apps: %d",
-                        response. getRecordId(), response.getEnergyKwh(), response.getApplicationsCount());
-                return Response.status(Response.Status. ACCEPTED).entity(response).build();
+                        response.getRecordId(), response.getEnergyKwh(), response.getApplicationsCount());
+                return Response.status(Response.Status.ACCEPTED).entity(response).build();
             } else {
-                LOG. warnf("⚠️ Ingest failed:  %s", response. getMessage());
+                LOG.warnf("⚠️ Ingest failed:  %s", response.getMessage());
                 return Response.status(Response.Status.BAD_REQUEST).entity(response).build();
             }
 
         } catch (Exception e) {
             LOG.errorf(e, "❌ Error processing ingest request");
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(IngestResponse. error("Internal server error:  " + e.getMessage()))
-                    . build();
+                    .entity(IngestResponse.error("Internal server error:  " + e.getMessage()))
+                    .build();
         }
     }
 
@@ -139,7 +120,8 @@ public class ConsumptionResource {
      * - start: date de début (ISO format)
      * - end: date de fin (ISO format)
      *
-     * Exemple:  /consumption/device/uuid-123? start=2025-12-01T00:00:00&end=2025-12-15T23:59:59
+     * Exemple: /consumption/device/uuid-123?
+     * start=2025-12-01T00:00:00&end=2025-12-15T23:59:59
      */
     @GET
     @Path("/device/{deviceId}")
@@ -152,10 +134,8 @@ public class ConsumptionResource {
 
         try {
             // Parser les dates (défaut: 7 derniers jours)
-            LocalDateTime start = startStr != null ?
-                    LocalDateTime.parse(startStr) : LocalDateTime.now().minusDays(7);
-            LocalDateTime end = endStr != null ?
-                    LocalDateTime.parse(endStr) : LocalDateTime.now();
+            LocalDateTime start = startStr != null ? LocalDateTime.parse(startStr) : LocalDateTime.now().minusDays(7);
+            LocalDateTime end = endStr != null ? LocalDateTime.parse(endStr) : LocalDateTime.now();
 
             var history = deviceService.getDeviceConsumptionHistory(deviceId, start, end);
 
@@ -163,7 +143,7 @@ public class ConsumptionResource {
 
         } catch (Exception e) {
             LOG.errorf(e, "Error fetching consumption history for device %s", deviceId);
-            return Response.status(Response.Status. INTERNAL_SERVER_ERROR)
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\": \"" + e.getMessage() + "\"}")
                     .build();
         }

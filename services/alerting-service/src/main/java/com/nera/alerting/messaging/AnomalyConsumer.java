@@ -7,7 +7,7 @@ import org.jboss.logging.Logger;
 import com.nera.alerting.model.Alert;
 import com.nera.alerting.dto.AlertEvent;
 import jakarta.transaction.Transactional;
-import com.nera.alerting.dto.AnomalyRecord;
+import com.nera.alerting.dto.AppHighConsumptionEvent;
 import io.smallrye.common.annotation.Blocking;
 import com.nera.alerting.model.enums.AlertStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -38,33 +38,31 @@ public class AnomalyConsumer {
     @Transactional
     public void consume(String message) {
         try {
-            AnomalyRecord anomaly = objectMapper.readValue(message, AnomalyRecord.class);
-            LOG.warnf("🔮 ANOMALY RECEIVED for Device %s: %s", anomaly.deviceId, anomaly.description);
+            AppHighConsumptionEvent anomaly = objectMapper.readValue(message, AppHighConsumptionEvent.class);
+            LOG.warnf("🔮 ANOMALY RECEIVED for Company %s: %s", anomaly.data.companyId, anomaly.data.appName);
 
-            // Logic: If confidence is high (> 80%), treat as immediate alert
-            if (anomaly.confidenceScore > 0.8) {
-                createAnomalyAlert(anomaly);
-            }
+            // Logic: High consumption anomalies are always critical
+            createAnomalyAlert(anomaly.data);
 
         } catch (Exception e) {
             LOG.error("Failed to process anomaly", e);
         }
     }
 
-    private void createAnomalyAlert(AnomalyRecord anomaly) {
+    private void createAnomalyAlert(AppHighConsumptionEvent.Data data) {
         // 1. Save Alert
         Alert alert = new Alert();
-        alert.deviceId = anomaly.deviceId;
         alert.severity = AlertSeverity.CRITICAL;
         alert.status = AlertStatus.ACTIVE;
-        alert.title = "AI Anomaly Detected: " + anomaly.metricName;
-        alert.message = String.format("AI detected unusual behavior. Value: %.2f (Expected: %.2f). Confidence: %.0f%%. %s",
-                anomaly.actualValue, anomaly.expectedValue, anomaly.confidenceScore * 100, anomaly.description);
+        alert.title = "AI High Consumption: " + data.appName;
+        alert.message = String.format(
+                "AI detected unusual high consumption for application '%s'. Current: %.4f kWh (Expected: %.4f kWh). Deviation: %.1f%%.",
+                data.appName, data.currentEnergyKwh, data.expectedEnergyKwh, data.deviationPercent);
 
         alert.persist();
 
         // 2. Publish Event
-        AlertEvent event = new AlertEvent(alert.id, anomaly.deviceId, "CRITICAL", alert.message, anomaly.actualValue);
+        AlertEvent event = new AlertEvent(alert.id, data.companyId, "CRITICAL", alert.message, data.currentEnergyKwh);
         try {
             alertEmitter.send(objectMapper.writeValueAsString(event));
         } catch (JsonProcessingException e) {
