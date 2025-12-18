@@ -1,0 +1,514 @@
+/* ================================================================
+   NERA Platform - Custom Styles & Animations
+   Palette Bleue Professionnelle + Green IT
+   ================================================================ */
+
+/* ================ SMOOTH SCROLLING ================ */
+html {
+  scroll-behavior: smooth;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ================ CUSTOM SCROLLBAR ================ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E8F1FA;
+  /* nera-50 */
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4A90E2;
+  /* nera-600 */
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1F4E79;
+  /* nera-800 */
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4A90E2 #E8F1FA;
+}
+
+/* ================ GLASSMORPHISM ================ */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.glass-dark {
+  background: rgba(15, 42, 68, 0.7);
+  /* nera-950 with opacity */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ================ GRADIENT TEXT ================ */
+.gradient-text {
+  background: linear-gradient(135deg, #0F2A44 0%, #4A90E2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-green {
+  background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ================ ANIMATIONS ================ */
+
+/* Slide In Animation */
+@keyframes slideIn {
+  from {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Fade In Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+/* Scale In Animation */
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out;
+}
+
+/* Float Animation */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Glow Animation */
+@keyframes glow {
+
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(74, 144, 226, 0.3);
+  }
+
+  50% {
+    box-shadow: 0 0 30px rgba(74, 144, 226, 0.6);
+  }
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Pulse Glow (for notifications) */
+@keyframes pulseGlow {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+
+  50% {
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Scale Y Animation (for charts) */
+@keyframes scaleY {
+  from {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+
+  to {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+}
+
+.animate-scale-y {
+  animation: scaleY 0.5s ease-out forwards;
+}
+
+/* Shimmer Effect */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.2) 50%,
+      rgba(255, 255, 255, 0) 100%);
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+/* Rotate Animation */
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-rotate {
+  animation: rotate 2s linear infinite;
+}
+
+/* Bounce Animation */
+@keyframes bounce {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-bounce-subtle {
+  animation: bounce 1s ease-in-out infinite;
+}
+
+/* ================ CARD EFFECTS ================ */
+
+.card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* ================ BUTTON EFFECTS ================ */
+
+.btn-primary {
+  @apply bg-gradient-to-r from-nera-800 to-nera-600;
+  @apply text-white font-semibold px-6 py-3 rounded-xl;
+  @apply shadow-lg shadow-nera-600/30;
+  @apply transition-all duration-300;
+  @apply hover:shadow-nera-600/50 hover:scale-105;
+  @apply active:scale-95;
+}
+
+.btn-secondary {
+  @apply bg-white text-nera-700 font-semibold px-6 py-3 rounded-xl;
+  @apply border-2 border-nera-200;
+  @apply transition-all duration-300;
+  @apply hover:bg-nera-50 hover:border-nera-300;
+  @apply active:scale-95;
+}
+
+/* ================ LOADING STATES ================ */
+
+.skeleton {
+  background: linear-gradient(90deg,
+      #E8F1FA 25%,
+      #D4E8FA 50%,
+      #E8F1FA 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 0.5rem;
+}
+
+/* Spinner */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  border: 3px solid rgba(74, 144, 226, 0.2);
+  border-top-color: #4A90E2;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 0.6s linear infinite;
+}
+
+/* ================ FOCUS STATES ================ */
+
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-nera-600 focus:ring-offset-2;
+  @apply transition-all duration-200;
+}
+
+/* ================ BACKDROP EFFECTS ================ */
+
+.backdrop-blur-custom {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ================ GRADIENT BORDERS ================ */
+
+.gradient-border {
+  position: relative;
+  background: white;
+  border-radius: 1rem;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  padding: 2px;
+  background: linear-gradient(135deg, #4A90E2, #06b6d4);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* ================ HOVER EFFECTS ================ */
+
+.hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.hover-glow {
+  transition: box-shadow 0.3s ease;
+}
+
+.hover-glow:hover {
+  box-shadow: 0 0 20px rgba(74, 144, 226, 0.4);
+}
+
+/* ================ PROGRESS BARS ================ */
+
+.progress-bar {
+  position: relative;
+  height: 8px;
+  background: #E8F1FA;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4A90E2, #06b6d4);
+  border-radius: 9999px;
+  transition: width 0.5s ease;
+}
+
+/* ================ TOOLTIPS ================ */
+
+.tooltip {
+  @apply absolute invisible opacity-0;
+  @apply bg-nera-950 text-white text-xs py-2 px-3 rounded-lg;
+  @apply transition-all duration-200;
+  @apply pointer-events-none;
+  @apply shadow-xl;
+}
+
+.tooltip-trigger:hover .tooltip {
+  @apply visible opacity-100;
+}
+
+/* ================ RESPONSIVE UTILITIES ================ */
+
+@media (max-width: 768px) {
+  .mobile-hide {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-only {
+    display: none;
+  }
+}
+
+/* ================ PRINT STYLES ================ */
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-full-width {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* ================ ACCESSIBILITY ================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Focus visible for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid #4A90E2;
+  outline-offset: 2px;
+}
+
+/* ================ DARK MODE SUPPORT (Optional) ================ */
+
+@media (prefers-color-scheme: dark) {
+  .dark-mode-auto {
+    /* Add dark mode styles here if needed */
+  }
+}
+
+/* ================ CUSTOM UTILITY CLASSES ================ */
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.transition-smooth {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.transition-bounce {
+  transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* ================ NERA SPECIFIC STYLES ================ */
+
+/* Energy Score Badge */
+.energy-badge {
+  @apply inline-flex items-center justify-center;
+  @apply w-12 h-12 rounded-full font-bold text-lg;
+  @apply shadow-lg transition-all duration-300;
+}
+
+.energy-badge-a {
+  @apply bg-gradient-to-br from-green-500 to-green-600 text-white;
+}
+
+.energy-badge-b {
+  @apply bg-gradient-to-br from-nera-600 to-nera-700 text-white;
+}
+
+.energy-badge-c {
+  @apply bg-gradient-to-br from-yellow-500 to-orange-500 text-white;
+}
+
+.energy-badge-d {
+  @apply bg-gradient-to-br from-red-500 to-red-600 text-white;
+}
+
+/* Stats Card */
+.stats-card {
+  @apply bg-white rounded-2xl p-6 shadow-lg border border-gray-100;
+  @apply hover:shadow-2xl hover:scale-105;
+  @apply transition-all duration-500;
+  @apply overflow-hidden relative;
+}
+
+/* Alert Styles */
+.alert {
+  @apply px-4 py-3 rounded-xl border-l-4;
+  @apply transition-all duration-300;
+}
+
+.alert-success {
+  @apply bg-green-50 border-green-500 text-green-800;
+}
+
+.alert-warning {
+  @apply bg-orange-50 border-orange-500 text-orange-800;
+}
+
+.alert-error {
+  @apply bg-red-50 border-red-500 text-red-800;
+}
+
+.alert-info {
+  @apply bg-blue-50 border-blue-500 text-blue-800;
+}

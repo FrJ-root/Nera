@@ -1,0 +1,11 @@
+{
+  "name": "nera-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "NERA Platform - Green IT & Optimisation Énergétique",
+  "workspaces": [
+    "apps/*",
+    "services/*"
+  ]
+}
+
