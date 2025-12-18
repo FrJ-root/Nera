@@ -15,7 +15,7 @@ services:
       - ./reporting-service:/app
       - maven_cache:/root/.m2
 
-    command:  mvn quarkus:dev -Dquarkus.http.host=0.0.0.0 -Dquarkus.http.port=8087 -Ddebug=5005
+    command:  mvn quarkus:dev -Dquarkus.http.host=0.0.0.0 -Dquarkus.http.port=8087 -Ddebug=5005 -Dquarkus.analytics.disabled=true
 
     ports:
       - "8087:8087"

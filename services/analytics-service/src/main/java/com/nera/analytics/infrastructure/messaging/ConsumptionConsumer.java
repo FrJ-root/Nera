@@ -40,7 +40,7 @@ public class ConsumptionConsumer {
     Emitter<EcoScoreUpdatedEvent> eventEmitter;
 
     @Inject
-    @Channel("analytics-out")
+    @Channel("anomalies-out")
     Emitter<AppHighConsumptionEvent> anomalyEventEmitter;
 
     @Inject

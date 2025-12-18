@@ -28,7 +28,10 @@ public class GamificationScheduler {
         // This is a simplification. In a real app we'd have a Device registry.
         // Here we query distinct deviceIds from EcoScore table.
         // Note: Panache/HQL required.
-        List<UUID> deviceIds = EcoScore.find("select distinct deviceId from EcoScore").project(UUID.class).list();
+        // Fix: Use a custom HQL query to get only the deviceIds as a List<UUID>
+        List<UUID> deviceIds = EcoScore.getEntityManager()
+                .createQuery("SELECT DISTINCT e.deviceId FROM EcoScore e", UUID.class)
+                .getResultList();
 
         for (UUID deviceId : deviceIds) {
             // 2. Get the latest score for this device

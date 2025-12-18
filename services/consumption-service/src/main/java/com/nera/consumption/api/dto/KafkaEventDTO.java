@@ -1,36 +1,36 @@
-package com.nera. consumption.api.dto;
+package com.nera.consumption.api.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.time. LocalDateTime;
-import java.util. List;
-import java.util. UUID;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
 
 /**
- * DTO:  KafkaEventDTO
+ * DTO: KafkaEventDTO
  *
- * Structure de l'événement Kafka "consumption. ingested"
+ * Structure de l'événement Kafka "consumption.ingested"
  * Envoyé à DEV 3 (Analytics Service) après chaque ingestion
  *
  * Exemple:
  * {
- *   "eventId": "uuid-event",
- *   "eventType": "consumption. ingested",
- *   "timestamp": "2025-12-15T16:00:00",
- *   "data": {
- *     "recordId": "uuid-record",
- *     "deviceId":  "uuid-device",
- *     "companyId": "uuid-company",
- *     "powerWatts": 55.5,
- *     "energyKwh":  0.055,
- *     "cpuPercent": 45.5,
- *     "memoryPercent": 62.0,
- *     "status": "ACTIVE",
- *     "applications": [... ],
- *     "topApp": { "name": "Code", "cpuPercent": 15.2 }
- *   }
+ * "eventId": "uuid-event",
+ * "eventType": "consumption.ingested",
+ * "timestamp": "2025-12-15T16:00:00",
+ * "data": {
+ * "recordId": "uuid-record",
+ * "deviceId": "uuid-device",
+ * "companyId": "uuid-company",
+ * "powerWatts": 55.5,
+ * "energyKwh": 0.055,
+ * "cpuPercent": 45.5,
+ * "memoryPercent": 62.0,
+ * "status": "ACTIVE",
+ * "applications": [... ],
+ * "topApp": { "name": "Code", "cpuPercent": 15.2 }
+ * }
  * }
  */
 @Data
@@ -96,7 +96,7 @@ public class KafkaEventDTO {
     }
 
     /**
-     * Factory method pour créer un événement consumption. ingested
+     * Factory method pour créer un événement consumption.ingested
      */
     public static KafkaEventDTO createConsumptionIngested(
             UUID recordId,
@@ -112,9 +112,9 @@ public class KafkaEventDTO {
 
         // Trouver l'application qui consomme le plus de CPU
         TopAppData topApp = null;
-        if (applications != null && ! applications.isEmpty()) {
+        if (applications != null && !applications.isEmpty()) {
             ApplicationEventData top = applications.stream()
-                    . filter(a -> a.getCpuPercent() != null)
+                    .filter(a -> a.getCpuPercent() != null)
                     .max((a, b) -> Double.compare(a.getCpuPercent(), b.getCpuPercent()))
                     .orElse(null);
 
@@ -128,13 +128,13 @@ public class KafkaEventDTO {
 
         return KafkaEventDTO.builder()
                 .eventId(UUID.randomUUID().toString())
-                .eventType("consumption. ingested")
+                .eventType("consumption.ingested")
                 .timestamp(LocalDateTime.now())
                 .data(ConsumptionEventData.builder()
                         .recordId(recordId.toString())
-                        .deviceId(deviceId. toString())
+                        .deviceId(deviceId.toString())
                         .companyId(companyId.toString())
-                        . timestamp(timestamp)
+                        .timestamp(timestamp)
                         .powerWatts(powerWatts)
                         .energyKwh(energyKwh)
                         .cpuPercent(cpuPercent)

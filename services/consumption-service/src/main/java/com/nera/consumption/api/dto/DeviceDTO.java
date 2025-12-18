@@ -1,4 +1,4 @@
-package com.nera. consumption.api.dto;
+package com.nera.consumption.api.dto;
 
 import com.nera.consumption.domain.model.Device;
 import lombok.AllArgsConstructor;
@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
-import java.util. UUID;
+import java.util.UUID;
 
 /**
  * DTO: DeviceDTO
@@ -28,31 +28,44 @@ public class DeviceDTO {
     private LocalDateTime lastSeen;
     private UUID userId;
     private UUID companyId;
-    private UUID profileId;
+    private ProfileDTO profile;
     private LocalDateTime createdAt;
 
-    /**
-     * Convertit une entité Device en DTO
-     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ProfileDTO {
+        private UUID id;
+        private String name;
+        private Double expectedPowerWatts;
+    }
+
     public static DeviceDTO from(Device device) {
+        ProfileDTO profileDTO = null;
+        if (device.profile != null) {
+            profileDTO = ProfileDTO.builder()
+                    .id(device.profile.id)
+                    .name(device.profile.name)
+                    .expectedPowerWatts(device.profile.baselinePowerWatts)
+                    .build();
+        }
+
         return DeviceDTO.builder()
                 .id(device.id)
                 .name(device.name)
                 .hostname(device.hostname)
                 .osName(device.osName)
-                .deviceType(device.deviceType != null ? device.deviceType. name() : null)
+                .deviceType(device.deviceType != null ? device.deviceType.name() : null)
                 .deviceStatus(device.deviceStatus != null ? device.deviceStatus.name() : null)
                 .lastSeen(device.lastSeen)
                 .userId(device.userId)
-                .companyId(device. companyId)
-                .profileId(device.profile != null ? device. profile.id :  null)
+                .companyId(device.companyId)
+                .profile(profileDTO)
                 .createdAt(device.createdAt)
                 .build();
     }
 
-    /**
-     * DTO pour créer un nouveau device
-     */
     @Data
     @Builder
     @NoArgsConstructor

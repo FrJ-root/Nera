@@ -1,0 +1,58 @@
+{
+    "applications":  [
+                         {
+                             "startedAt":  "2025-12-13T18:25:25Z",
+                             "memoryMb":  2209.8,
+                             "name":  "idea64",
+                             "windowCount":  1,
+                             "cpuPercent":  18.8,
+                             "isForeground":  false,
+                             "path":  "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.2.1\\bin\\idea64.exe",
+                             "processId":  15852
+                         },
+                         {
+                             "startedAt":  "2025-12-17T20:06:49Z",
+                             "memoryMb":  1216.9,
+                             "name":  "Antigravity",
+                             "windowCount":  1,
+                             "cpuPercent":  5.7,
+                             "isForeground":  false,
+                             "path":  "C:\\Users\\Youcode\\AppData\\Local\\Programs\\Antigravity\\Antigravity.exe",
+                             "processId":  2320
+                         },
+                         {
+                             "startedAt":  "2025-12-14T19:23:21Z",
+                             "memoryMb":  195.6,
+                             "name":  "Docker Desktop",
+                             "windowCount":  1,
+                             "cpuPercent":  0.3,
+                             "isForeground":  false,
+                             "path":  "C:\\Program Files\\Docker\\Docker\\frontend\\Docker Desktop.exe",
+                             "processId":  6856
+                         },
+                         {
+                             "startedAt":  "2025-12-13T17:39:23Z",
+                             "memoryMb":  1052.2,
+                             "name":  "brave",
+                             "windowCount":  1,
+                             "cpuPercent":  0.4,
+                             "isForeground":  false,
+                             "path":  "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+                             "processId":  732
+                         }
+                     ],
+    "timestamp":  "2025-12-18T02:29:25Z",
+    "memory":  {
+                   "usagePercent":  87.5,
+                   "usedMb":  14107,
+                   "totalMb":  16123
+               },
+    "power":  {
+                  "estimatedWatts":  61.85
+              },
+    "deviceId":  "550e8400-e29b-41d4-a716-446655440000",
+    "cpu":  {
+                "coreCount":  8,
+                "usagePercent":  93
+            }
+}
