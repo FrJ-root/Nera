@@ -1,0 +1,128 @@
+{
+    "applications":  [
+                         {
+                             "startedAt":  "2025-12-17T07:43:54Z",
+                             "memoryMb":  0.8,
+                             "name":  "CalculatorApp",
+                             "windowCount":  1,
+                             "cpuPercent":  0,
+                             "isForeground":  false,
+                             "path":  "C:\\Program Files\\WindowsApps\\Microsoft.WindowsCalculator_11.2508.4.0_x64__8wekyb3d8bbwe\\CalculatorApp.exe",
+                             "processId":  10912
+                         },
+                         {
+                             "startedAt":  "2025-12-17T18:59:59Z",
+                             "memoryMb":  1806.9,
+                             "name":  "Antigravity",
+                             "windowCount":  1,
+                             "cpuPercent":  1.6,
+                             "isForeground":  false,
+                             "path":  "C:\\Users\\cheat\\AppData\\Local\\Programs\\Antigravity\\Antigravity.exe",
+                             "processId":  2128
+                         },
+                         {
+                             "startedAt":  "2025-12-17T08:51:18Z",
+                             "memoryMb":  213.4,
+                             "name":  "powershell",
+                             "windowCount":  1,
+                             "cpuPercent":  0.2,
+                             "isForeground":  false,
+                             "path":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                             "processId":  2520
+                         },
+                         {
+                             "startedAt":  "2025-12-17T12:35:38Z",
+                             "memoryMb":  680.6,
+                             "name":  "Postman",
+                             "windowCount":  1,
+                             "cpuPercent":  0,
+                             "isForeground":  false,
+                             "path":  "C:\\Users\\cheat\\AppData\\Local\\Postman\\app-11.76.0\\Postman.exe",
+                             "processId":  9492
+                         },
+                         {
+                             "startedAt":  "2025-12-17T08:01:28Z",
+                             "memoryMb":  3019.6,
+                             "name":  "chrome",
+                             "windowCount":  3,
+                             "cpuPercent":  0.2,
+                             "isForeground":  false,
+                             "path":  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+                             "processId":  1300
+                         },
+                         {
+                             "startedAt":  "2025-12-17T07:43:08Z",
+                             "memoryMb":  162.2,
+                             "name":  "explorer",
+                             "windowCount":  1,
+                             "cpuPercent":  0,
+                             "isForeground":  false,
+                             "path":  "C:\\Windows\\Explorer.EXE",
+                             "processId":  9468
+                         },
+                         {
+                             "startedAt":  "2025-12-17T07:43:39Z",
+                             "memoryMb":  22.1,
+                             "name":  "ApplicationFrameHost",
+                             "windowCount":  1,
+                             "cpuPercent":  0,
+                             "isForeground":  false,
+                             "path":  "C:\\Windows\\system32\\ApplicationFrameHost.exe",
+                             "processId":  2896
+                         },
+                         {
+                             "startedAt":  "2025-12-17T19:13:57Z",
+                             "memoryMb":  56.1,
+                             "name":  "Taskmgr",
+                             "windowCount":  1,
+                             "cpuPercent":  0,
+                             "isForeground":  false,
+                             "path":  "",
+                             "processId":  19692
+                         },
+                         {
+                             "startedAt":  "2025-12-17T08:51:31Z",
+                             "memoryMb":  292,
+                             "name":  "Docker Desktop",
+                             "windowCount":  1,
+                             "cpuPercent":  0,
+                             "isForeground":  false,
+                             "path":  "C:\\Program Files\\Docker\\Docker\\frontend\\Docker Desktop.exe",
+                             "processId":  3416
+                         },
+                         {
+                             "startedAt":  "2025-12-17T07:55:29Z",
+                             "memoryMb":  2334.9,
+                             "name":  "idea64",
+                             "windowCount":  1,
+                             "cpuPercent":  0,
+                             "isForeground":  false,
+                             "path":  "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.2.1\\bin\\idea64.exe",
+                             "processId":  716
+                         },
+                         {
+                             "startedAt":  "2025-12-17T08:06:19Z",
+                             "memoryMb":  900,
+                             "name":  "Discord",
+                             "windowCount":  1,
+                             "cpuPercent":  0.4,
+                             "isForeground":  false,
+                             "path":  "C:\\Users\\cheat\\AppData\\Local\\Discord\\app-1.0.9218\\Discord.exe",
+                             "processId":  440
+                         }
+                     ],
+    "timestamp":  "2025-12-17T20:12:09Z",
+    "memory":  {
+                   "usagePercent":  91.6,
+                   "usedMb":  14770,
+                   "totalMb":  16123
+               },
+    "power":  {
+                  "estimatedWatts":  25.85
+              },
+    "deviceId":  "auto",
+    "cpu":  {
+                "coreCount":  8,
+                "usagePercent":  13
+            }
+}
