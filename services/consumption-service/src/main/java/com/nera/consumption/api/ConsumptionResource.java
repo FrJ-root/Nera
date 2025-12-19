@@ -120,14 +120,12 @@ public class ConsumptionResource {
     @Path("/devices")
     public Response getDevices(@QueryParam("companyId") UUID companyId) {
         LOG.infof("📱 GET /consumption/devices | companyId=%s", companyId);
-        // Simulation d'une liste dynamique
-        // En vrai: return deviceService.getDevicesByCompany(companyId);
-        return Response.ok(List.of(
-                new DeviceSummary(UUID.randomUUID(), "PC-DEV-001", "Julie P.", "Tech", "Dev", "A", 92, 32, "On"),
-                new DeviceSummary(UUID.randomUUID(), "PC-DEV-002", "Marc L.", "Tech", "Dev", "B+", 78, 45, "On"),
-                new DeviceSummary(UUID.randomUUID(), "PC-DEV-003", "Pierre K.", "Tech", "Dev", "B", 71, 68, "Idle"),
-                new DeviceSummary(UUID.randomUUID(), "PC-DEV-042", "Alex C.", "Tech", "Dev", "D", 35, 180, "Alrt")))
-                .build();
+        if (companyId == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"companyId is required\"}")
+                    .build();
+        }
+        return Response.ok(deviceService.getDevicesByCompanyId(companyId)).build();
     }
 
     /**
@@ -137,60 +135,9 @@ public class ConsumptionResource {
     @Path("/device/{deviceId}/details")
     public Response getDeviceDetails(@PathParam("deviceId") UUID deviceId) {
         LOG.infof("🔍 GET /consumption/device/%s/details", deviceId);
-        // Simulation de détails complets
-        return Response.ok(new DeviceDetails(
-                deviceId, "PC-DEV-001", "Julie Petit", "Tech", "Développeur",
-                "Laptop Dell XPS 15", "Windows 11 Pro", "192.168.1.42", "15/01/2025")).build();
-    }
-
-    public static class DeviceSummary {
-        public UUID id;
-        public String name;
-        public String user;
-        public String dept;
-        public String profile;
-        public String score;
-        public Integer scoreVal;
-        public Integer power;
-        public String status;
-
-        public DeviceSummary(UUID id, String name, String user, String dept, String profile, String score,
-                Integer scoreVal, Integer power, String status) {
-            this.id = id;
-            this.name = name;
-            this.user = user;
-            this.dept = dept;
-            this.profile = profile;
-            this.score = score;
-            this.scoreVal = scoreVal;
-            this.power = power;
-            this.status = status;
-        }
-    }
-
-    public static class DeviceDetails {
-        public UUID id;
-        public String name;
-        public String user;
-        public String dept;
-        public String profile;
-        public String type;
-        public String os;
-        public String ip;
-        public String registeredDate;
-
-        public DeviceDetails(UUID id, String name, String user, String dept, String profile, String type, String os,
-                String ip, String registeredDate) {
-            this.id = id;
-            this.name = name;
-            this.user = user;
-            this.dept = dept;
-            this.profile = profile;
-            this.type = type;
-            this.os = os;
-            this.ip = ip;
-            this.registeredDate = registeredDate;
-        }
+        return deviceService.getDeviceById(deviceId)
+                .map(details -> Response.ok(details).build())
+                .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 
     /**

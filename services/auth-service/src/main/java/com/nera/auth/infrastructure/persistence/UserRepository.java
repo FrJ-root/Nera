@@ -24,4 +24,10 @@ public class UserRepository implements PanacheRepository<User> {
     public boolean existsByEmail(String email) {
         return count("email", email) > 0;
     }
+
+    public java.util.List<User> findRecentByRole(com.nera.auth.domain.enums.Role role, int limit) {
+        return find("role = ?1 order by createdAt desc", role)
+                .page(io.quarkus.panache.common.Page.ofSize(limit))
+                .list();
+    }
 }

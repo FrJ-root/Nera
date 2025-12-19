@@ -242,15 +242,38 @@ public class AuthService {
         long companiesCount = companyRepository.count();
         long managersCount = userRepository.count("role", Role.COMPANY_MANAGER);
 
-        // Simulation d'activités récentes
+        // Fetch 5 most recent managers as activities
+        java.util.List<User> recentManagers = userRepository.findRecentByRole(Role.COMPANY_MANAGER, 5);
+        java.util.List<AdminSummaryResponse.Activity> activities = recentManagers.stream()
+                .map(u -> new AdminSummaryResponse.Activity(
+                        u.getCompany().getName(),
+                        u.getFullName(),
+                        u.getActive() ? "Actif" : "Inactif",
+                        formatTimeAgo(u.getCreatedAt())))
+                .collect(java.util.stream.Collectors.toList());
+
         return AdminSummaryResponse.builder()
                 .companiesCount(companiesCount)
                 .managersCount(managersCount)
-                .recentActivities(java.util.List.of(
-                        new AdminSummaryResponse.Activity("EcoTech Solutions", "Marc Lefebvre", "Actif", "Il y a 2h"),
-                        new AdminSummaryResponse.Activity("GreenLogistics", "Sophie Durand", "Actif", "Il y a 5h"),
-                        new AdminSummaryResponse.Activity("BioPharm", "Jean Dupont", "En attente", "Il y a 1j")))
+                .recentActivities(activities)
                 .build();
+    }
+
+    private String formatTimeAgo(LocalDateTime dateTime) {
+        if (dateTime == null)
+            return "N/A";
+        java.time.Duration duration = java.time.Duration.between(dateTime, LocalDateTime.now());
+        long seconds = duration.getSeconds();
+        if (seconds < 60)
+            return "À l'instant";
+        long minutes = seconds / 60;
+        if (minutes < 60)
+            return "Il y a " + minutes + "m";
+        long hours = minutes / 60;
+        if (hours < 24)
+            return "Il y a " + hours + "h";
+        long days = hours / 24;
+        return "Il y a " + days + "j";
     }
 
     public UserDto mapToUserDto(User user) {

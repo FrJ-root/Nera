@@ -1,5 +1,6 @@
 package com.nera.analytics.api;
 
+import com.nera.analytics.domain.model.ApplicationAnalytics;
 import com.nera.analytics.domain.model.CarbonFootprint;
 import com.nera.analytics.domain.model.EcoScore;
 import com.nera.analytics.domain.service.CarbonCalculator;
@@ -116,30 +117,68 @@ public class AnalyticsResource {
     @GET
     @Path("/stats/repartition")
     public RepartitionResponse getRepartition(@QueryParam("companyId") UUID companyId) {
-        // En attendant une agrégation complexe en DB, on retourne des données
-        // cohérentes
-        // basées sur le companyId pour simulation dynamique
+        if (companyId == null) {
+            throw new BadRequestException("companyId is required");
+        }
+
         RepartitionResponse res = new RepartitionResponse();
-        res.byDepartment = List.of(
-                new RepartitionItem("Tech", 45.0),
-                new RepartitionItem("Finance", 22.0),
-                new RepartitionItem("Marketing", 18.0),
-                new RepartitionItem("RH", 15.0));
-        res.byProfile = List.of(
-                new RepartitionItem("Développeur", 38.0),
-                new RepartitionItem("Manager", 20.0),
-                new RepartitionItem("Designer", 25.0),
-                new RepartitionItem("Support", 17.0));
+
+        // 1. By Department (Using App Category as proxy)
+        java.util.List<Object[]> categoryAggr = ApplicationAnalytics.getEntityManager()
+                .createQuery(
+                        "SELECT a.appCategory, SUM(a.totalEnergyKwh) FROM ApplicationAnalytics a WHERE a.companyId = ?1 GROUP BY a.appCategory",
+                        Object[].class)
+                .setParameter(1, companyId)
+                .getResultList();
+
+        res.byDepartment = categoryAggr.stream()
+                .map(row -> new RepartitionItem((String) row[0], (Double) row[1]))
+                .collect(java.util.stream.Collectors.toList());
+
+        // 2. By Profile (Simplified grouping by device type from analytics records)
+        // Note: Real "Profile" would come from consumption-service, but we can
+        // aggregate
+        // local data.
+        java.util.List<Object[]> profileAggr = ApplicationAnalytics.getEntityManager()
+                .createQuery(
+                        "SELECT a.appCategory, COUNT(DISTINCT a.deviceId) FROM ApplicationAnalytics a WHERE a.companyId = ?1 GROUP BY a.appCategory",
+                        Object[].class)
+                .setParameter(1, companyId)
+                .getResultList();
+
+        res.byProfile = profileAggr.stream()
+                .map(row -> new RepartitionItem((String) row[0], ((Long) row[1]).doubleValue()))
+                .collect(java.util.stream.Collectors.toList());
+
+        // Fallback for empty data to avoid blank UI during dev
+        if (res.byDepartment.isEmpty()) {
+            res.byDepartment = java.util.List.of(new RepartitionItem("Aucune donnée", 0.0));
+            res.byProfile = java.util.List.of(new RepartitionItem("Aucune donnée", 0.0));
+        }
+
         return res;
     }
 
     @GET
     @Path("/quests/device/{deviceId}")
-    public List<QuestResponse> getQuests(@PathParam("deviceId") UUID deviceId) {
-        return List.of(
-                new QuestResponse("Chasseur de Fantômes", "Réduisez votre consommation idle de 10%", 50, 80),
-                new QuestResponse("Guerrier du Weekend", "Éteignez votre PC avant le weekend", 100, 0),
-                new QuestResponse("Eco-Maître", "Maintenez un score > 80 pendant 5 jours", 150, 60));
+    public java.util.List<QuestResponse> getQuests(@PathParam("deviceId") UUID deviceId) {
+        GamificationProfile profile = GamificationProfile.findByDeviceId(deviceId);
+
+        // Define standard quests
+        QuestResponse q1 = new QuestResponse("Chasseur de Fantômes", "Réduisez votre consommation idle de 10%", 50, 0);
+        QuestResponse q2 = new QuestResponse("Guerrier du Weekend", "Éteignez votre PC avant le weekend", 100, 0);
+        QuestResponse q3 = new QuestResponse("Eco-Maître", "Maintenez un score > 80 pendant 5 jours", 150, 0);
+
+        if (profile != null && profile.questState != null) {
+            // Very simple parsing of the mock JSON string "{"ghost_hunter": true, ...}"
+            if (profile.questState.contains("\"ghost_hunter\": true"))
+                q1.progress = 100;
+            if (profile.questState.contains("\"weekend_warrior\": true"))
+                q2.progress = 100;
+            // progress could be more dynamic in a real implementation
+        }
+
+        return java.util.List.of(q1, q2, q3);
     }
 
     public static class RepartitionResponse {
