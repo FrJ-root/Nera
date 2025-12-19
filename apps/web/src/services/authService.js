@@ -3,44 +3,29 @@ import api from './api'
 // MOCK AUTH SERVICE FOR FRONTEND DEMO
 const authService = {
   async login(email, password) {
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-    // Return mock success regardless of credentials
-    return {
-      token: 'mock-jwt-token-for-demo',
-      user: {
-        id: '1',
-        email: email,
-        firstName: 'Demo',
-        lastName: 'User',
-        role: 'ADMIN'
-      }
-    };
+    const response = await api.post('/auth/api/v1/auth/login', { email, password });
+    return response.data;
   },
 
   async register(userData) {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    return {
-      token: 'mock-jwt-token-for-demo',
-      user: {
-        id: '1',
-        ...userData,
-        role: 'USER'
-      }
-    };
+    const response = await api.post('/auth/api/v1/auth/register', userData);
+    return response.data;
   },
 
   async getMe() {
-    return {
-      id: '1',
-      email: 'demo@nera.com',
-      firstName: 'Demo',
-      lastName: 'User',
-      role: 'ADMIN'
-    };
+    const response = await api.get('/auth/api/v1/auth/me');
+    return response.data;
+  },
+
+  async createManager(managerData) {
+    const response = await api.post('/auth/api/v1/auth/admin/create-manager', managerData)
+    return response.data
+  },
+
+  async getAdminSummary() {
+    const response = await api.get('/auth/api/v1/auth/admin/summary')
+    return response.data
   }
 }
 
 export default authService
-

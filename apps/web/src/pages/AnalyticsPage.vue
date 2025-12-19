@@ -92,53 +92,14 @@
           <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-6">🏢 RÉPARTITION PAR DÉPARTEMENT</h2>
           
           <div class="space-y-4">
-             <div class="group">
+             <div v-if="repartition.byDepartment.length === 0" class="text-center py-4 text-gray-400 italic">Chargement...</div>
+             <div v-for="(dept, index) in repartition.byDepartment" :key="index" class="group">
                 <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Tech</span>
-                   <span class="font-bold text-gray-900">45%</span>
+                   <span class="font-medium text-gray-700">{{ dept.label }}</span>
+                   <span class="font-bold text-gray-900">{{ dept.value }}%</span>
                 </div>
                 <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-nera-600 h-2.5 rounded-full" style="width: 45%"></div>
-                </div>
-             </div>
-             
-             <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Finance</span>
-                   <span class="font-bold text-gray-900">22%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-nera-500 h-2.5 rounded-full" style="width: 22%"></div>
-                </div>
-             </div>
-
-             <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Créa</span>
-                   <span class="font-bold text-gray-900">18%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-nera-400 h-2.5 rounded-full" style="width: 18%"></div>
-                </div>
-             </div>
-
-              <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">RH</span>
-                   <span class="font-bold text-gray-900">10%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-nera-300 h-2.5 rounded-full" style="width: 10%"></div>
-                </div>
-             </div>
-             
-             <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Direction</span>
-                   <span class="font-bold text-gray-900">5%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-nera-300 h-2.5 rounded-full" style="width: 5%"></div>
+                   <div class="bg-nera-600 h-2.5 rounded-full" :style="`width: ${dept.value}%`"></div>
                 </div>
              </div>
           </div>
@@ -152,57 +113,18 @@
        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
           <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-6">👤 RÉPARTITION PAR PROFIL MÉTIER</h2>
           
-           <div class="space-y-4">
-             <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Développeur</span>
-                   <span class="font-bold text-gray-900">38%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-indigo-600 h-2.5 rounded-full" style="width: 38%"></div>
-                </div>
-             </div>
-             
-             <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Designer</span>
-                   <span class="font-bold text-gray-900">20%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-indigo-500 h-2.5 rounded-full" style="width: 20%"></div>
-                </div>
-             </div>
-
-             <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Comptable</span>
-                   <span class="font-bold text-gray-900">17%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-indigo-400 h-2.5 rounded-full" style="width: 17%"></div>
-                </div>
-             </div>
-
-              <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Admin</span>
-                   <span class="font-bold text-gray-900">15%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-indigo-300 h-2.5 rounded-full" style="width: 15%"></div>
-                </div>
-             </div>
-
-             <div class="group">
-                <div class="flex justify-between text-sm mb-1">
-                   <span class="font-medium text-gray-700">Manager</span>
-                   <span class="font-bold text-gray-900">10%</span>
-                </div>
-                <div class="w-full bg-gray-100 rounded-full h-2.5">
-                   <div class="bg-indigo-300 h-2.5 rounded-full" style="width: 10%"></div>
-                </div>
-             </div>
-          </div>
+            <div class="space-y-4">
+              <div v-if="repartition.byProfile.length === 0" class="text-center py-4 text-gray-400 italic">Chargement...</div>
+              <div v-for="(profile, index) in repartition.byProfile" :key="index" class="group">
+                 <div class="flex justify-between text-sm mb-1">
+                    <span class="font-medium text-gray-700">{{ profile.label }}</span>
+                    <span class="font-bold text-gray-900">{{ profile.value }}%</span>
+                 </div>
+                 <div class="w-full bg-gray-100 rounded-full h-2.5">
+                    <div class="bg-indigo-600 h-2.5 rounded-full" :style="`width: ${profile.value}%`"></div>
+                 </div>
+              </div>
+           </div>
           
           <button class="mt-6 text-sm text-indigo-600 font-medium hover:text-indigo-700">
              Comparer aux benchmarks →
@@ -216,7 +138,7 @@
        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
            <div class="flex justify-between items-start mb-6">
              <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider">⚡ PICS DE CONSOMMATION (Anomalies)</h2>
-             <span class="bg-red-50 text-red-600 text-xs font-bold px-2 py-1 rounded-full">8 détectés</span>
+              <span class="bg-red-50 text-red-600 text-xs font-bold px-2 py-1 rounded-full">{{ anomalies.length }} détecté{{ anomalies.length > 1 ? 's' : '' }}</span>
            </div>
 
            <div class="overflow-hidden rounded-xl border border-gray-100">
@@ -228,23 +150,16 @@
                        <th class="px-4 py-2 text-right font-medium text-gray-500">Écart</th>
                     </tr>
                  </thead>
-                 <tbody class="divide-y divide-gray-100">
-                    <tr class="hover:bg-gray-50">
-                       <td class="px-4 py-3 text-gray-600">05/12 14h</td>
-                       <td class="px-4 py-3 font-medium text-gray-900">PC-DEV-042</td>
-                       <td class="px-4 py-3 text-right text-red-600 font-bold">+180%</td>
-                    </tr>
-                     <tr class="hover:bg-gray-50">
-                       <td class="px-4 py-3 text-gray-600">08/12 10h</td>
-                       <td class="px-4 py-3 font-medium text-gray-900">SRV-BACKUP</td>
-                       <td class="px-4 py-3 text-right text-red-600 font-bold">+95%</td>
-                    </tr>
-                     <tr class="hover:bg-gray-50">
-                       <td class="px-4 py-3 text-gray-600">10/12 16h</td>
-                       <td class="px-4 py-3 font-medium text-gray-900">PC-DES-01</td>
-                       <td class="px-4 py-3 text-right text-red-600 font-bold">+65%</td>
-                    </tr>
-                 </tbody>
+                  <tbody class="divide-y divide-gray-100">
+                     <tr v-if="anomalies.length === 0" class="text-center py-4 text-gray-400 italic">
+                        <td colspan="3" class="py-4">Aucune anomalie détectée ce mois</td>
+                     </tr>
+                     <tr v-for="(anomaly, index) in anomalies" :key="index" class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-gray-600">{{ new Date(anomaly.detectedAt).toLocaleDateString() }}</td>
+                        <td class="px-4 py-3 font-medium text-gray-900">{{ anomaly.appName || 'Device' }}</td>
+                        <td class="px-4 py-3 text-right text-red-600 font-bold">+{{ anomaly.deviationPercent?.toFixed(0) }}%</td>
+                     </tr>
+                  </tbody>
               </table>
            </div>
            
@@ -257,16 +172,16 @@
         <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 shadow-lg text-white">
            <h2 class="text-sm font-bold text-emerald-100 uppercase tracking-wider mb-6">🌍 IMPACT ENVIRONNEMENTAL</h2>
            
-           <div class="grid grid-cols-2 gap-4 mb-6">
-              <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
-                 <p class="text-xs text-emerald-100 mb-1">CO2 émis ce mois</p>
-                 <p class="text-3xl font-bold">44 kg</p>
-              </div>
+            <div class="grid grid-cols-2 gap-4 mb-6">
                <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
-                 <p class="text-xs text-emerald-100 mb-1">CO2 évité (actions)</p>
-                 <p class="text-3xl font-bold text-emerald-200">12 kg</p>
-              </div>
-           </div>
+                  <p class="text-xs text-emerald-100 mb-1">CO2 émis ce mois</p>
+                  <p class="text-3xl font-bold">{{ carbonData.totalKgCO2?.toFixed(1) }} kg</p>
+               </div>
+                <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
+                  <p class="text-xs text-emerald-100 mb-1">Conso totale</p>
+                  <p class="text-3xl font-bold text-emerald-100">{{ carbonData.totalKwh?.toFixed(0) }} kWh</p>
+               </div>
+            </div>
            
            <div class="space-y-3">
               <p class="text-sm font-medium text-emerald-100 border-b border-white/10 pb-2">Équivalents :</p>
@@ -299,6 +214,41 @@
 </template>
 
 <script setup>
-// Mock data implementation for Analytics
-</script>
+import { ref, onMounted } from 'vue'
+import { useAuthStore } from '@/stores/authStore'
+import analyticsService from '@/services/analyticsService'
 
+const authStore = useAuthStore()
+const loading = ref(true)
+
+const carbonData = ref({ totalKgCO2: 0, totalKwh: 0, vsLastMonth: '0%', avoidedKgCO2: 12 })
+const anomalies = ref([])
+const repartition = ref({ byDepartment: [], byProfile: [] })
+
+const fetchAnalyticsData = async () => {
+    loading.value = true
+    try {
+        const companyId = authStore.user?.companyId
+        
+        // 1. Carbon Footprint
+        if (companyId) {
+            carbonData.value = await analyticsService.getCarbonFootprint(companyId, 'MONTHLY')
+        }
+
+        // 2. Anomalies
+        const anomaliesData = await analyticsService.getAnomalies(companyId)
+        anomalies.value = anomaliesData
+
+        // 3. Repartition
+        const repartitionData = await analyticsService.getRepartition(companyId)
+        repartition.value = repartitionData
+
+    } catch (err) {
+        console.error('Failed to fetch analytics data:', err)
+    } finally {
+        loading.value = false
+    }
+}
+
+onMounted(fetchAnalyticsData)
+</script>

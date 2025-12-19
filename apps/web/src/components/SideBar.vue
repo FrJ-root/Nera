@@ -170,7 +170,7 @@
           <div class="relative flex-shrink-0">
             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 p-[2px] group-hover/user:scale-110 transition-transform duration-300">
               <div class="w-full h-full rounded-full bg-[#0F2A44] flex items-center justify-center">
-                <span class="text-white font-bold text-sm">JD</span>
+                <span class="text-white font-bold text-sm">{{ authStore.user?.firstName?.[0] }}{{ authStore.user?.lastName?.[0] }}</span>
               </div>
             </div>
             <!-- Online Status -->
@@ -179,8 +179,8 @@
 
           <!-- User Info -->
           <div class="flex-1 overflow-hidden opacity-0 group-hover/sidebar:opacity-100 transition-all duration-500 w-0 group-hover/sidebar:w-auto">
-            <p class="text-sm font-bold text-white truncate whitespace-nowrap">John Doe</p>
-            <p class="text-[10px] text-cyan-400/60 truncate whitespace-nowrap">Administrator</p>
+            <p class="text-sm font-bold text-white truncate whitespace-nowrap">{{ authStore.user?.fullName }}</p>
+            <p class="text-[10px] text-cyan-400/60 truncate whitespace-nowrap">{{ authStore.user?.role }}</p>
           </div>
 
           <!-- Settings Icon -->
@@ -210,19 +210,41 @@
 </template>
 
 <script setup>
-import { h } from 'vue'
+import { h, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
 
 const route = useRoute()
+const authStore = useAuthStore()
 
-const menuItems = [
-  { name: 'Dashboard', path: '/', icon: 'home', badge: null },
-  { name: 'Devices', path: '/devices', icon: 'chip', badge: null },
-  { name: 'AI Assistant', path: '/assistant', icon: 'sparkles', badge: 3 },
-  { name: 'Analytics', path: '/analytics', icon: 'chart', badge: null },
-  { name: 'Alerts', path: '/alerts', icon: 'bell', badge: 5 },
-  { name: 'Reports', path: '/reports', icon: 'file', badge: null },
-]
+const menuItems = computed(() => {
+  const role = authStore.user?.role
+
+  if (role === 'ADMIN') {
+    return [
+      { name: 'Admin', path: '/admin', icon: 'settings', badge: null },
+      { name: 'Dashboard', path: '/', icon: 'home', badge: null }
+    ]
+  }
+
+  if (role === 'EMPLOYEE') {
+    return [
+      { name: 'Dashboard', path: '/employee', icon: 'home', badge: null },
+      { name: 'Assistant IA', path: '/employee/assistant', icon: 'sparkles', badge: 3 },
+      { name: 'Alerts', path: '/alerts', icon: 'bell', badge: 5 }
+    ]
+  }
+
+  // DEFAULT (MANAGER)
+  return [
+    { name: 'Dashboard', path: '/', icon: 'home', badge: null },
+    { name: 'Devices', path: '/devices', icon: 'chip', badge: null },
+    { name: 'AI Assistant', path: '/assistant', icon: 'sparkles', badge: 3 },
+    { name: 'Analytics', path: '/analytics', icon: 'chart', badge: null },
+    { name: 'Alerts', path: '/alerts', icon: 'bell', badge: 5 },
+    { name: 'Reports', path: '/reports', icon: 'file', badge: null },
+  ]
+})
 
 const isActive = (path) => {
   if (path === '/' && route.path !== '/') return false
@@ -248,6 +270,10 @@ const getIconSVG = (iconName) => {
     ]),
     sparkles: () => h('svg', { fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24', class: 'w-5 h-5' }, [
       h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z' })
+    ]),
+    settings: () => h('svg', { fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24', class: 'w-5 h-5' }, [
+      h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' }),
+      h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M15 12a3 3 0 11-6 0 3 3 0 016 0z' })
     ]),
   }
   return icons[iconName] || icons.home

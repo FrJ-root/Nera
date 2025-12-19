@@ -2,7 +2,8 @@ package com.nera.auth.domain.enums;
 
 public enum Role {
     ADMIN,
-    MANAGER,
-    USER,
+    COMPANY_MANAGER,
+    EMPLOYEE,
     VIEWER,
+    USER // Legacy support
 }

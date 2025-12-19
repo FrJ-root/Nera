@@ -168,44 +168,30 @@
                    <th class="px-6 py-3 text-right font-medium text-gray-500">Actions</th>
                 </tr>
              </thead>
-             <tbody class="divide-y divide-gray-100">
-                <tr class="hover:bg-gray-50">
-                   <td class="px-6 py-4 text-gray-500 font-mono">01/12/2025</td>
-                   <td class="px-6 py-4 font-medium text-gray-900">Synthèse Novembre 2025</td>
-                   <td class="px-6 py-4 text-gray-500">Mensuel</td>
-                   <td class="px-6 py-4"><span class="bg-red-50 text-red-600 px-2 py-0.5 rounded text-xs font-bold border border-red-100">PDF</span></td>
-                   <td class="px-6 py-4 text-gray-500">2.4 MB</td>
-                   <td class="px-6 py-4 text-right space-x-2">
-                      <button class="text-gray-400 hover:text-nera-600">📥</button>
-                      <button class="text-gray-400 hover:text-blue-600">👁️</button>
-                      <button class="text-gray-400 hover:text-red-600">🗑️</button>
+              <tbody class="divide-y divide-gray-100">
+                <tr v-if="reports.length === 0" class="text-center py-12">
+                   <td colspan="6" class="px-6 py-12 text-sm text-gray-500 italic">
+                      Aucun rapport généré pour le moment.
                    </td>
                 </tr>
-                 <tr class="hover:bg-gray-50">
-                   <td class="px-6 py-4 text-gray-500 font-mono">01/12/2025</td>
-                   <td class="px-6 py-4 font-medium text-gray-900">Synthèse Novembre 2025</td>
-                   <td class="px-6 py-4 text-gray-500">Mensuel</td>
-                   <td class="px-6 py-4"><span class="bg-green-50 text-green-600 px-2 py-0.5 rounded text-xs font-bold border border-green-100">Excel</span></td>
-                   <td class="px-6 py-4 text-gray-500">1.1 MB</td>
+                <tr v-for="report in reports" :key="report.id" class="hover:bg-gray-50">
+                   <td class="px-6 py-4 text-gray-500 font-mono">{{ new Date(report.createdAt).toLocaleDateString() }}</td>
+                   <td class="px-6 py-4 font-medium text-gray-900">{{ report.type }}</td>
+                   <td class="px-6 py-4 text-gray-500">{{ report.type }}</td>
+                   <td class="px-6 py-4">
+                      <span class="px-2 py-0.5 rounded text-xs font-bold border"
+                            :class="report.format === 'PDF' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-green-50 text-green-600 border-green-100'">
+                         {{ report.format }}
+                      </span>
+                   </td>
+                   <td class="px-6 py-4 text-gray-500">--</td>
                    <td class="px-6 py-4 text-right space-x-2">
-                      <button class="text-gray-400 hover:text-nera-600">📥</button>
-                      <button class="text-gray-400 hover:text-blue-600">👁️</button>
-                      <button class="text-gray-400 hover:text-red-600">🗑️</button>
+                      <button @click="download(report.id, report.id + '.' + report.format.toLowerCase())" class="text-gray-400 hover:text-nera-600" title="Télécharger">📥</button>
+                      <button class="text-gray-400 hover:text-blue-600" title="Voir">👁️</button>
+                      <button class="text-gray-400 hover:text-red-600" title="Supprimer">🗑️</button>
                    </td>
                 </tr>
-                 <tr class="hover:bg-gray-50">
-                   <td class="px-6 py-4 text-gray-500 font-mono">25/11/2025</td>
-                   <td class="px-6 py-4 font-medium text-gray-900">État Parc IT Sem. 47</td>
-                   <td class="px-6 py-4 text-gray-500">Tech</td>
-                   <td class="px-6 py-4"><span class="bg-red-50 text-red-600 px-2 py-0.5 rounded text-xs font-bold border border-red-100">PDF</span></td>
-                   <td class="px-6 py-4 text-gray-500">856 KB</td>
-                   <td class="px-6 py-4 text-right space-x-2">
-                      <button class="text-gray-400 hover:text-nera-600">📥</button>
-                      <button class="text-gray-400 hover:text-blue-600">👁️</button>
-                      <button class="text-gray-400 hover:text-red-600">🗑️</button>
-                   </td>
-                </tr>
-             </tbody>
+              </tbody>
           </table>
           
              <!-- Pagination -->
@@ -229,6 +215,57 @@
 </template>
 
 <script setup>
-// Mock logic for Reports
+import { ref, onMounted } from 'vue'
+import { useAuthStore } from '@/stores/authStore'
+import reportingService from '@/services/reportingService'
+
+const authStore = useAuthStore()
+const reports = ref([])
+const loading = ref(true)
+
+const fetchReports = async () => {
+  loading.value = true
+  try {
+    const data = await reportingService.listReports(authStore.user?.companyId)
+    reports.value = data.reports || []
+  } catch (err) {
+    console.error('Failed to fetch reports:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+const generateReport = async (type) => {
+  if (!authStore.user?.companyId) return
+  
+  try {
+    await reportingService.generateReport({
+      companyId: authStore.user.companyId,
+      userId: authStore.user.id,
+      type: type,
+      format: 'PDF'
+    })
+    await fetchReports()
+  } catch (err) {
+    console.error('Failed to generate report:', err)
+  }
+}
+
+const download = async (id, fileName) => {
+  try {
+    const blob = await reportingService.downloadReport(id)
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', fileName)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  } catch (err) {
+    console.error('Failed to download report:', err)
+  }
+}
+
+onMounted(fetchReports)
 </script>
 

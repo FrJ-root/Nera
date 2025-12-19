@@ -8,7 +8,7 @@
           Retour Devices
         </router-link>
         <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
-           💻 PC-DEV-001
+           💻 {{ device.name }}
         </h1>
       </div>
       
@@ -29,16 +29,16 @@
       <!-- Informations -->
       <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col h-full">
          <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Informations</h2>
-         <div class="space-y-3 flex-1 text-sm">
-             <div class="flex justify-between"><span class="text-gray-500">👤 Utilisateur:</span> <span class="font-medium text-gray-900">Julie Petit</span></div>
-             <div class="flex justify-between"><span class="text-gray-500">🏢 Département:</span> <span class="font-medium text-gray-900">Tech</span></div>
-             <div class="flex justify-between"><span class="text-gray-500">💼 Profil:</span> <span class="font-medium text-gray-900">Développeur</span></div>
-             <div class="flex justify-between"><span class="text-gray-500">🖥️ Type:</span> <span class="font-medium text-gray-900">Laptop Dell XPS 15</span></div>
-             <div class="flex justify-between"><span class="text-gray-500">💻 OS:</span> <span class="font-medium text-gray-900">Windows 11 Pro</span></div>
-             <div class="flex justify-between"><span class="text-gray-500">🌐 IP:</span> <span class="font-medium text-gray-900 font-mono">192.168.1.42</span></div>
-             <div class="flex justify-between"><span class="text-gray-500">📅 Enregistré:</span> <span class="font-medium text-gray-900">15/01/2025</span></div>
-             <div class="flex justify-between"><span class="text-gray-500">🔄 Dernière sync:</span> <span class="text-green-600 font-medium">Il y a 2 min</span></div>
-         </div>
+          <div class="space-y-3 flex-1 text-sm">
+              <div class="flex justify-between"><span class="text-gray-500">👤 Utilisateur:</span> <span class="font-medium text-gray-900">{{ device.ownerName }}</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">🏢 Département:</span> <span class="font-medium text-gray-900">{{ device.department }}</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">💼 Profil:</span> <span class="font-medium text-gray-900">{{ device.profile }}</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">🖥️ Type:</span> <span class="font-medium text-gray-900">{{ device.hardwareModel }}</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">💻 OS:</span> <span class="font-medium text-gray-900">{{ device.os }}</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">🌐 IP:</span> <span class="font-medium text-gray-900 font-mono">{{ device.ipAddress }}</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">📅 Enregistré:</span> <span class="font-medium text-gray-900">{{ device.registrationDate }}</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">🔄 Dernière sync:</span> <span class="text-green-600 font-medium">À l'instant</span></div>
+          </div>
       </div>
 
        <!-- Eco-Score -->
@@ -47,12 +47,12 @@
           <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4 relative z-10">Eco-Score</h2>
           
           <div class="relative z-10 mb-4">
-             <div class="w-24 h-24 rounded-full border-4 border-nera-500 flex items-center justify-center bg-white shadow-lg">
-                <div>
-                   <span class="block text-3xl font-bold text-nera-600">A</span>
-                   <span class="block text-xs text-gray-400 font-bold">(92/100)</span>
-                </div>
-             </div>
+              <div class="w-24 h-24 rounded-full border-4 border-nera-500 flex items-center justify-center bg-white shadow-lg">
+                 <div>
+                    <span class="block text-3xl font-bold text-nera-600">{{ device.ecoScoreGrade }}</span>
+                    <span class="block text-xs text-gray-400 font-bold">({{ device.ecoScoreValue }}/100)</span>
+                 </div>
+              </div>
           </div>
           
           <div class="relative z-10 space-y-1">
@@ -73,8 +73,8 @@
                  <span class="inline-block w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
               </div>
               
-              <div class="flex justify-between items-end mb-2">
-                 <span class="text-4xl font-bold text-white">32<span class="text-lg text-gray-400 ml-1">W</span></span>
+               <div class="flex justify-between items-end mb-2">
+                  <span class="text-4xl font-bold text-white">{{ device.currentPowerW }}<span class="text-lg text-gray-400 ml-1">W</span></span>
                  <div class="text-right">
                     <p class="text-xs text-gray-400">Moyenne: 38W</p>
                     <p class="text-xs text-gray-400">Attendue: 40W</p>
@@ -102,13 +102,15 @@
           
           <div class="h-48 flex items-end justify-between px-2 gap-2 relative">
              <!-- Mock Chart Lines (using bars for simplicity in pure CSS) -->
-            <div class="w-full bg-nera-50 hover:bg-nera-100 rounded-t transition-all relative group h-[40%]"></div>
-            <div class="w-full bg-nera-50 hover:bg-nera-100 rounded-t transition-all relative group h-[60%]"></div>
-            <div class="w-full bg-nera-50 hover:bg-nera-100 rounded-t transition-all relative group h-[55%]"></div>
-            <div class="w-full bg-nera-50 hover:bg-nera-100 rounded-t transition-all relative group h-[70%]"></div>
-            <div class="w-full bg-nera-50 hover:bg-nera-100 rounded-t transition-all relative group h-[85%]"></div>
-            <div class="w-full bg-nera-100 hover:bg-nera-200 rounded-t transition-all relative group h-[20%]"></div>
-            <div class="w-full bg-nera-100 hover:bg-nera-200 rounded-t transition-all relative group h-[15%]"></div>
+             <div v-if="history.length === 0" class="absolute inset-0 flex items-center justify-center text-gray-400 italic">Chargement...</div>
+             <div v-for="(h, i) in history.slice(0, 7)" :key="i" 
+                  class="w-full bg-nera-50 hover:bg-nera-100 rounded-t transition-all relative group"
+                  :style="`height: ${(h.value / 200) * 100}%`"
+             >
+                <div class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] px-2 py-1 rounded whitespace-nowrap z-20">
+                    {{ h.value }}W
+                </div>
+             </div>
           </div>
           <div class="flex justify-between mt-2 text-xs text-gray-400 px-2 font-mono">
              <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
@@ -173,20 +175,13 @@
              <h3 class="font-bold text-gray-900 text-lg">Recommandations Personnalisées</h3>
              <p class="text-green-700 font-medium text-sm mt-1 mb-4">✅ Excellent! Ce poste est parmi les plus efficients.</p>
              
-             <ul class="space-y-2">
-                <li class="flex items-center text-sm text-gray-600">
-                   <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                   Continuer à éteindre le PC en fin de journée (✓ fait régulièrement)
-                </li>
-                 <li class="flex items-center text-sm text-gray-600">
-                   <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                   La luminosité à 70% est optimale
-                </li>
-                 <li class="flex items-center text-sm text-gray-600">
-                   <svg class="w-4 h-4 text-orange-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                   Envisager le mode veille après 10min d'inactivité (actuellement: 30min)
-                </li>
-             </ul>
+              <ul class="space-y-2">
+                 <li v-if="quests.length === 0" class="text-sm text-gray-500 italic">Aucune recommandation spécifique pour le moment.</li>
+                 <li v-for="quest in quests" :key="quest.id" class="flex items-center text-sm text-gray-600">
+                    <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    {{ quest.title }}: {{ quest.description }}
+                 </li>
+              </ul>
           </div>
        </div>
     </div>
@@ -194,7 +189,52 @@
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-// Mock logic can just be mostly static as per request
+import consumptionService from '@/services/consumptionService'
+import analyticsService from '@/services/analyticsService'
+
+const route = useRoute()
+const deviceId = route.params.id
+
+const device = ref({
+    name: 'Chargement...',
+    ownerName: '...',
+    department: '...',
+    profile: '...',
+    hardwareModel: '...',
+    os: '...',
+    ipAddress: '...',
+    registrationDate: '...',
+    currentPowerW: 0,
+    ecoScoreGrade: '?',
+    ecoScoreValue: 0
+})
+
+const history = ref([])
+const quests = ref([])
+const loading = ref(true)
+
+onMounted(async () => {
+    loading.value = true
+    try {
+        // 1. Details
+        const details = await consumptionService.getDeviceDetails(deviceId)
+        device.value = details
+
+        // 2. History
+        const historyData = await consumptionService.getDeviceHistory(deviceId)
+        history.value = historyData
+
+        // 3. Quests
+        const questsData = await analyticsService.getQuests(deviceId)
+        quests.value = questsData
+
+    } catch (err) {
+        console.error('Failed to fetch device details:', err)
+    } finally {
+        loading.value = false
+    }
+})
 </script>
 

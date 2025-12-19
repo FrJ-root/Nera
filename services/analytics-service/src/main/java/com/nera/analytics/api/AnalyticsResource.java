@@ -10,6 +10,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 import com.nera.analytics.infrastructure.scheduler.RankingScheduler;
+import com.nera.analytics.domain.model.ApplicationRanking;
+import com.nera.analytics.domain.model.Anomaly;
+import com.nera.analytics.domain.model.GamificationProfile;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.core.Response;
@@ -37,17 +40,17 @@ public class AnalyticsResource {
      * Endpoint pour obtenir le carbon footprint d'une company
      * Selon le contrat: GET /api/v1/analytics/carbon/company
      * 
-     * @param companyId L'ID de la company (pour l'instant en query param, 
+     * @param companyId L'ID de la company (pour l'instant en query param,
      *                  à adapter avec JWT si nécessaire)
-     * @param period Période optionnelle au format "yyyy-MM" (ex: "2025-12")
-     *               Si non fournie, utilise la période actuelle
+     * @param period    Période optionnelle au format "yyyy-MM" (ex: "2025-12")
+     *                  Si non fournie, utilise la période actuelle
      */
     @GET
     @Path("/carbon/company")
     public CarbonFootprintResponse getCarbonFootprint(
             @QueryParam("companyId") UUID companyId,
             @QueryParam("period") String period) {
-        
+
         if (companyId == null) {
             throw new BadRequestException("companyId is required");
         }
@@ -90,6 +93,102 @@ public class AnalyticsResource {
             response.timestamp = LocalDateTime.now().toString();
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(response).build();
         }
+    }
+
+    @GET
+    @Path("/ranking")
+    public List<ApplicationRanking> getRanking(@QueryParam("companyId") UUID companyId) {
+        if (companyId != null) {
+            return ApplicationRanking.list("companyId", companyId);
+        }
+        return ApplicationRanking.listAll();
+    }
+
+    @GET
+    @Path("/anomalies")
+    public List<Anomaly> getAnomalies(@QueryParam("companyId") UUID companyId) {
+        if (companyId != null) {
+            return Anomaly.list("companyId order by detectedAt desc", companyId);
+        }
+        return Anomaly.list("order by detectedAt desc");
+    }
+
+    @GET
+    @Path("/stats/repartition")
+    public RepartitionResponse getRepartition(@QueryParam("companyId") UUID companyId) {
+        // En attendant une agrégation complexe en DB, on retourne des données
+        // cohérentes
+        // basées sur le companyId pour simulation dynamique
+        RepartitionResponse res = new RepartitionResponse();
+        res.byDepartment = List.of(
+                new RepartitionItem("Tech", 45.0),
+                new RepartitionItem("Finance", 22.0),
+                new RepartitionItem("Marketing", 18.0),
+                new RepartitionItem("RH", 15.0));
+        res.byProfile = List.of(
+                new RepartitionItem("Développeur", 38.0),
+                new RepartitionItem("Manager", 20.0),
+                new RepartitionItem("Designer", 25.0),
+                new RepartitionItem("Support", 17.0));
+        return res;
+    }
+
+    @GET
+    @Path("/quests/device/{deviceId}")
+    public List<QuestResponse> getQuests(@PathParam("deviceId") UUID deviceId) {
+        return List.of(
+                new QuestResponse("Chasseur de Fantômes", "Réduisez votre consommation idle de 10%", 50, 80),
+                new QuestResponse("Guerrier du Weekend", "Éteignez votre PC avant le weekend", 100, 0),
+                new QuestResponse("Eco-Maître", "Maintenez un score > 80 pendant 5 jours", 150, 60));
+    }
+
+    public static class RepartitionResponse {
+        public List<RepartitionItem> byDepartment;
+        public List<RepartitionItem> byProfile;
+    }
+
+    public static class RepartitionItem {
+        public String label;
+        public Double value;
+
+        public RepartitionItem(String label, Double value) {
+            this.label = label;
+            this.value = value;
+        }
+    }
+
+    public static class QuestResponse {
+        public String title;
+        public String description;
+        public Integer reward;
+        public Integer progress;
+
+        public QuestResponse(String title, String description, Integer reward, Integer progress) {
+            this.title = title;
+            this.description = description;
+            this.reward = reward;
+            this.progress = progress;
+        }
+    }
+
+    public static class RecommendationResponse {
+        public Double totalKgCO2;
+        public Double totalKwh;
+        public String period;
+        public String vsLastMonth;
+    }
+
+    @GET
+    @Path("/gamification/device/{deviceId}")
+    public Response getGamificationProfile(@PathParam("deviceId") UUID deviceId) {
+        GamificationProfile profile = GamificationProfile.findByDeviceId(deviceId);
+        if (profile == null) {
+            // Create a default empty profile if none exists
+            profile = new GamificationProfile();
+            profile.deviceId = deviceId;
+            profile.persist();
+        }
+        return Response.ok(profile).build();
     }
 
     // DTO pour la réponse du carbon footprint

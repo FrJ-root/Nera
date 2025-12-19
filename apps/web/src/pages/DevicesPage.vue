@@ -97,6 +97,11 @@
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
+            <tr v-if="devices.length === 0" class="text-center py-12">
+               <td colspan="9" class="px-6 py-12 text-sm text-gray-500 italic">
+                  Aucun équipement trouvé ou chargement...
+               </td>
+            </tr>
             <tr v-for="device in devices" :key="device.id" class="hover:bg-gray-50 transition-colors">
               <td class="px-6 py-4 whitespace-nowrap">
                 <input type="checkbox" class="rounded border-gray-300 text-nera-600 focus:ring-nera-500">
@@ -105,11 +110,11 @@
                 <div class="text-sm font-medium text-gray-900">{{ device.name }}</div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm text-gray-700">{{ device.user }}</div>
+                <div class="text-sm text-gray-700">{{ device.ownerName }}</div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                  {{ device.dept }}
+                  {{ device.department }}
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -117,12 +122,12 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center">
-                  <span class="text-sm font-bold w-12" :class="getScoreColor(device.scoreClass)">{{ device.score }}</span>
-                  <span class="text-xs text-gray-400">({{ device.scoreVal }})</span>
+                  <span class="text-sm font-bold w-12" :class="getScoreColor(device.ecoScoreGrade)">{{ device.ecoScoreGrade }}</span>
+                  <span class="text-xs text-gray-400">({{ device.ecoScoreValue }})</span>
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-mono">
-                {{ device.power }}W
+                {{ device.currentPowerW }}W
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium" :class="getStatusClass(device.status)">
@@ -192,20 +197,16 @@
 </template>
 
 <script setup>
-const devices = [
-  { id: 1, name: 'PC-DEV-001', user: 'Julie P.', dept: 'Tech', profile: 'Dev', score: 'A', scoreClass: 'A', scoreVal: 92, power: 32, status: 'On' },
-  { id: 2, name: 'PC-DEV-002', user: 'Marc L.', dept: 'Tech', profile: 'Dev', score: 'B+', scoreClass: 'B+', scoreVal: 78, power: 45, status: 'On' },
-  { id: 3, name: 'PC-DEV-003', user: 'Pierre K.', dept: 'Tech', profile: 'Dev', score: 'B', scoreClass: 'B', scoreVal: 71, power: 68, status: 'Idle' },
-  { id: 4, name: 'PC-COMPTA-01', user: 'Sarah M.', dept: 'Finance', profile: 'Compta', score: 'B+', scoreClass: 'B+', scoreVal: 80, power: 28, status: 'On' },
-  { id: 5, name: 'PC-COMPTA-02', user: 'Jean D.', dept: 'Finance', profile: 'Compta', score: 'C', scoreClass: 'C', scoreVal: 55, power: 52, status: 'Off' },
-  { id: 6, name: 'PC-DESIGN-01', user: 'Emma R.', dept: 'Créa', profile: 'Design', score: 'A-', scoreClass: 'A', scoreVal: 85, power: 95, status: 'On' },
-  { id: 7, name: 'PC-RH-001', user: 'Léa T.', dept: 'RH', profile: 'Admin', score: 'B+', scoreClass: 'B+', scoreVal: 82, power: 25, status: 'On' },
-  { id: 8, name: 'PC-DIR-001', user: 'Sophie M.', dept: 'Direction', profile: 'Manager', score: 'B', scoreClass: 'B', scoreVal: 74, power: 35, status: 'Idle' },
-  { id: 9, name: 'PC-DEV-042', user: 'Alex C.', dept: 'Tech', profile: 'Dev', score: 'D', scoreClass: 'D', scoreVal: 35, power: 180, status: 'Alrt' },
-  { id: 10, name: 'SRV-BACKUP', user: '-', dept: 'IT', profile: 'Server', score: 'B-', scoreClass: 'B', scoreVal: 65, power: 250, status: 'On' },
-]
+import { ref, onMounted } from 'vue'
+import { useAuthStore } from '@/stores/authStore'
+import consumptionService from '@/services/consumptionService'
+
+const authStore = useAuthStore()
+const devices = ref([])
+const loading = ref(false)
 
 const getScoreColor = (grade) => {
+  if (!grade) return 'text-gray-500'
   if (grade.startsWith('A')) return 'text-green-600'
   if (grade.startsWith('B')) return 'text-emerald-500'
   if (grade.startsWith('C')) return 'text-yellow-500'
@@ -228,5 +229,17 @@ const getStatusDot = (status) => {
   if (status === 'Alrt') return 'bg-red-500'
   return 'bg-gray-400'
 }
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    const data = await consumptionService.getDevices(authStore.user?.companyId)
+    devices.value = data
+  } catch (err) {
+    console.error('Failed to fetch devices:', err)
+  } finally {
+    loading.value = false
+  }
+})
 </script>
 

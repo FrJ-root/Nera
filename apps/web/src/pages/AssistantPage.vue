@@ -190,15 +190,17 @@
 
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
+import aiService from '@/services/aiService'
 
 const messagesContainer = ref(null)
 const inputMessage = ref('')
 const isTyping = ref(false)
+const conversationId = ref(null)
 
 const messages = ref([
   {
     sender: 'bot',
-    text: 'Bonjour Sophie ! Je suis votre assistant NERA.\nComment puis-je vous aider à optimiser votre empreinte énergétique ?',
+    text: 'Bonjour ! Je suis votre assistant NERA.\nComment puis-je vous aider à optimiser votre empreinte énergétique ?',
     actions: [
       { label: 'Analyser les alertes', value: 'analyze_alerts' },
       { label: 'Rapport du mois', value: 'monthly_report' },
@@ -215,13 +217,13 @@ const scrollToBottom = async () => {
 }
 
 const handleAction = (action) => {
-  if (action.value === 'analyze_alerts') {
-    inputMessage.value = 'Pourquoi le PC-DEV-042 consomme autant ?'
-    sendMessage()
-  } else {
-    inputMessage.value = action.label
-    sendMessage()
+  const actionMessages = {
+    'analyze_alerts': 'Analyse les alertes récentes et donne-moi un rapport',
+    'monthly_report': 'Génère un rapport mensuel de consommation énergétique',
+    'optimizations': 'Quelles optimisations puis-je faire pour réduire ma consommation ?'
   }
+  inputMessage.value = actionMessages[action.value] || action.label
+  sendMessage()
 }
 
 const sendMessage = async () => {
@@ -233,74 +235,45 @@ const sendMessage = async () => {
     text: inputMessage.value
   })
   
-  const userText = inputMessage.value.toLowerCase()
+  const userText = inputMessage.value
   inputMessage.value = ''
   scrollToBottom()
 
-  // Simulate Bot Response
+  // Call AI Service
   isTyping.value = true
-  setTimeout(async () => {
+  
+  try {
+    const response = await aiService.chat(userText, conversationId.value)
+    
     isTyping.value = false
     
-    if (userText.includes('pc-dev-042') || userText.includes('consomme autant')) {
-      messages.value.push({
-        sender: 'bot',
-        text: "J'ai analysé le PC-DEV-042 (utilisateur: Alex C.). Voici mes findings:",
-        table: {
-          headers: ['Métrique', 'Actuel', 'Attendu', 'Écart'],
-          rows: [
-            ['Consommation', '180W', '65W', '+177% ⚠️'],
-            ['CPU moyen', '92%', '40%', '+130%'],
-            ['GPU', '85%', '20%', '+325%'],
-            ['Heures actives', '14h/j', '8h/j', '+75%']
-          ]
-        },
-        suggestions: [
-          'Processus GPU intensif en continu (Rendu 3D ou Mining)',
-          'PC jamais éteint (allumé 24/7 depuis 5 jours)',
-          'Ventilateurs à 100% (possible problème thermique)'
-        ],
-        recommendations: [
-          'Vérifier les processus avec l\'IT',
-          'Planifier un redémarrage',
-          'Envisager un nettoyage du système de refroidissement'
-        ],
-        text_after: 'Voulez-vous que je crée un ticket IT automatiquement ?',
-        actions: [
-          { label: '✅ Oui, créer ticket', value: 'create_ticket' },
-          { label: 'Non merci', value: 'no_ticket' }
-        ]
-      })
-    } else if (userText.includes('ticket') || userText.includes('oui')) {
-      messages.value.push({
-        sender: 'bot',
-        text: "✅ Ticket IT #2025-1247 créé et assigné à l'équipe infrastructure.\n\n📊 Prévision facture Décembre 2025:",
-        table: {
-          headers: ['', 'Valeur'],
-          rows: [
-            ['Conso prévue', '892 kWh'],
-            ['Coût estimé', '178 € (0.20€/kWh)'],
-            ['vs Novembre', '+8% (+15 €)'],
-            ['vs Objectif', '+12% au-dessus ⚠️']
-          ]
-        },
-        recommendations: [
-          'Économie possible: 89 kWh = 18 €',
-          'Nouveau total: 803 kWh = 160 €'
-        ],
-        actions: [
-          { label: '📥 Télécharger PDF', value: 'download_pdf' },
-          { label: '📧 Envoyer par email', value: 'email_report' }
-        ]
-      })
-    } else {
-      messages.value.push({
-        sender: 'bot',
-        text: "Je n'ai pas compris votre demande. Essayez 'Pourquoi le PC-DEV-042 consomme autant ?' pour tester la démo."
-      })
+    // Build bot message with suggested actions
+    const botMessage = {
+      sender: 'bot',
+      text: response.response
     }
-    scrollToBottom()
-  }, 1500)
+    
+    // Add suggested actions if available
+    if (response.suggestedActions && response.suggestedActions.length > 0) {
+      botMessage.actions = response.suggestedActions.map(action => ({
+        label: action,
+        value: action.toLowerCase().replace(/\s+/g, '_')
+      }))
+    }
+    
+    messages.value.push(botMessage)
+    
+  } catch (error) {
+    isTyping.value = false
+    console.error('AI Service Error:', error)
+    
+    messages.value.push({
+      sender: 'bot',
+      text: '❌ Désolé, je rencontre des difficultés techniques. Veuillez réessayer dans quelques instants.\n\nErreur: ' + (error.response?.data?.message || error.message || 'Service AI indisponible')
+    })
+  }
+  
+  scrollToBottom()
 }
 </script>
 

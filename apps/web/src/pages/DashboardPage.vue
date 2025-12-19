@@ -11,12 +11,12 @@
       <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-2">
           <h1 class="text-3xl font-bold text-white flex items-center gap-3">
-            Bonjour Sophie ! 
+            Bonjour {{ authStore.user?.firstName }} ! 
             <span class="inline-block animate-float">👋</span>
           </h1>
           <p class="text-nera-200">
-            Voici le résumé de <span class="font-semibold text-white">TechSolutions</span> pour 
-            <span class="font-semibold text-accent-cyan">Décembre 2025</span>
+            Voici le résumé de <span class="font-semibold text-white">{{ authStore.user?.companyName }}</span> pour 
+            <span class="font-semibold text-accent-cyan">{{ currentMonthYear }}</span>
           </p>
         </div>
         <div class="flex items-center gap-3">
@@ -219,22 +219,28 @@
         </h2>
         
         <div class="space-y-3">
+          <div v-if="topPerformers.length === 0" class="text-center py-8 text-gray-500 text-sm italic">
+            Chargement du classement...
+          </div>
           <div v-for="(performer, index) in topPerformers" :key="index"
                class="group flex items-center justify-between p-4 rounded-xl transition-all duration-300 cursor-pointer hover:scale-105"
                :class="index === 0 ? 'bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 shadow-lg' : 'bg-gray-50 hover:bg-gray-100'"
                :style="{ animationDelay: `${index * 100}ms` }">
             <div class="flex items-center gap-3">
-              <span class="text-2xl group-hover:scale-125 transition-transform duration-300">{{ performer.emoji }}</span>
+              <span class="text-2xl group-hover:scale-125 transition-transform duration-300">
+                {{ index === 0 ? '🥇' : (index === 1 ? '🥈' : (index === 2 ? '🥉' : '👤')) }}
+              </span>
               <div>
-                <p class="text-sm font-bold text-gray-900">{{ performer.name }}</p>
-                <p class="text-xs text-gray-500">{{ performer.team }}</p>
+                <p class="text-sm font-bold text-gray-900">{{ performer.appName || 'Application' }}</p>
+                <p class="text-xs text-gray-500">Conso: {{ performer.energyConsumptionKwh?.toFixed(1) }} kWh</p>
               </div>
             </div>
             <div class="text-right">
-              <span class="block text-lg font-bold bg-gradient-to-r from-nera-800 to-nera-600 bg-clip-text text-transparent">{{ performer.score }}</span>
-              <span class="block text-xs font-medium"
-                    :class="performer.grade === 'A' ? 'text-green-600' : 'text-nera-600'">
-                Score {{ performer.grade }}
+              <span class="block text-lg font-bold bg-gradient-to-r from-nera-800 to-nera-600 bg-clip-text text-transparent">
+                {{ performer.percentageOfTotal?.toFixed(1) }}%
+              </span>
+              <span class="block text-xs font-medium text-nera-600">
+                Position #{{ performer.rank || index + 1 }}
               </span>
             </div>
           </div>
@@ -346,23 +352,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, computed } from 'vue'
+import { useAuthStore } from '@/stores/authStore'
+import analyticsService from '@/services/analyticsService'
+import alertingService from '@/services/alertingService'
 
+const authStore = useAuthStore()
 const hoveredBar = ref(null)
+const chartData = ref([])
+const carbonData = ref({ totalKgCO2: 0, totalKwh: 0, period: '', vsLastMonth: 'N/A' })
 
-const chartData = ref([
-  45, 52, 48, 65, 70, 58, 62, 75, 68, 72, 
-  65, 78, 82, 70, 68, 72, 75, 80, 76, 70,
-  68, 75, 72, 78, 82, 76, 72, 68, 70, 65
-])
-
-const topPerformers = ref([
-  { name: 'Julie P.', team: 'Dev Team', score: 92, grade: 'A', emoji: '🥇' },
-  { name: 'Marc D.', team: 'Design', score: 88, grade: 'A-', emoji: '🥈' },
-  { name: 'Léa M.', team: 'RH', score: 82, grade: 'B+', emoji: '🥉' },
-  { name: 'Pierre L.', team: 'Dev Team', score: 79, grade: 'B+', emoji: '4️⃣' },
-  { name: 'Sarah K.', team: 'Marketing', score: 76, grade: 'B', emoji: '5️⃣' },
-])
+const topPerformers = ref([])
 
 const alerts = ref([
   { 
@@ -391,16 +391,50 @@ const alerts = ref([
   },
 ])
 
-const recommendations = ref([
-  { 
-    title: 'Activer mode éco sur 12 PCs',
-    description: 'Détectés inactifs après 18h en moyenne.',
-    savings: '45€/mois'
-  },
-  { 
-    title: 'Réduire luminosité écrans',
-    description: '3 écrans détectés à 100% en ambiance sombre.',
-    savings: '12€/mois'
-  },
-])
+const recommendations = ref([])
+
+onMounted(async () => {
+  // Fetch real Eco-Score history for a generic device (for demo)
+  try {
+    const scores = await analyticsService.getDeviceScores('550e8400-e29b-41d4-a716-446655440000')
+    chartData.value = scores.slice(0, 30).map(s => s.score).reverse()
+    
+    // Fetch Carbon Footprint if user has a companyId
+    if (authStore.user?.companyId) {
+      const footprint = await analyticsService.getCarbonFootprint(authStore.user.companyId)
+      carbonData.value = footprint
+    }
+
+    // Fetch Ranking
+    const ranking = await analyticsService.getRanking(authStore.user?.companyId)
+    topPerformers.value = ranking.slice(0, 5)
+
+    // Fetch recommendations
+    const recommendationsData = await analyticsService.getRecommendations(authStore.user?.companyId)
+    if (recommendationsData && recommendationsData.length > 0) {
+      recommendations.value = recommendationsData
+    }
+
+    // Fetch Active Alerts (Real API)
+    const activeAlerts = await alertingService.getAlerts()
+    if (activeAlerts && activeAlerts.length > 0) {
+      alerts.value = activeAlerts.slice(0, 3).map(a => ({
+        id: a.id,
+        level: a.severity || 'INFO',
+        message: a.message,
+        time: a.createdAt ? new Date(a.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'À l\'instant',
+        borderColor: a.severity === 'CRITICAL' ? 'border-red-500' : (a.severity === 'WARNING' ? 'border-orange-400' : 'border-blue-400'),
+        textColor: a.severity === 'CRITICAL' ? 'text-red-500' : (a.severity === 'WARNING' ? 'text-orange-500' : 'text-blue-500'),
+        buttonClass: a.severity === 'CRITICAL' ? 'bg-red-50 hover:bg-red-100 text-red-600' : (a.severity === 'WARNING' ? 'bg-orange-50 hover:bg-orange-100 text-orange-600' : 'bg-blue-50 hover:bg-blue-100 text-blue-600')
+      }))
+    }
+  } catch (err) {
+    console.error('Failed to fetch dashboard data:', err)
+  }
+})
+
+const currentMonthYear = computed(() => {
+  const date = new Date()
+  return date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+})
 </script>

@@ -11,12 +11,13 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(email, password) {
     try {
       const response = await authService.login(email, password)
-      token.value = response.token
+      token.value = response.accessToken
       user.value = response.user
-      localStorage.setItem('token', response.token)
+      localStorage.setItem('token', response.accessToken)
       return { success: true }
     } catch (error) {
-      return { success: false, error: error.message }
+      const message = error.response?.data?.message || error.message || "Identifiants incorrects"
+      return { success: false, error: message }
     }
   }
 
@@ -24,11 +25,12 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await authService.register(userData)
       token.value = response.token
-      user.value = response.user
+      user.value = response // Use response directly or fetch user
       localStorage.setItem('token', response.token)
       return { success: true }
     } catch (error) {
-      return { success: false, error: error.message }
+      const message = error.response?.data?.message || error.message || "Erreur d'inscription"
+      return { success: false, error: message }
     }
   }
 

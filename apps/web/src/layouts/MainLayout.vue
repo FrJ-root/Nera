@@ -70,11 +70,11 @@
             <div class="relative group">
               <button class="flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded-xl transition-all duration-300">
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-nera-600 to-accent-cyan flex items-center justify-center text-white font-bold text-sm shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  JD
+                  {{ authStore.user?.firstName?.[0] }}{{ authStore.user?.lastName?.[0] }}
                 </div>
                 <div class="hidden lg:block text-left">
-                  <p class="text-sm font-semibold text-gray-700">John Doe</p>
-                  <p class="text-xs text-gray-500">Admin</p>
+                  <p class="text-sm font-semibold text-gray-700">{{ authStore.user?.fullName }}</p>
+                  <p class="text-xs text-gray-500">{{ authStore.user?.role }}</p>
                 </div>
                 <svg class="hidden lg:block w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -178,7 +178,10 @@ const currentRouteName = computed(() => {
     '/assistant': 'Assistant IA',
     '/analytics': 'Analytique & Performance',
     '/alerts': 'Centre d\'Alertes',
-    '/reports': 'Rapports & Exports'
+    '/reports': 'Rapports & Exports',
+    '/admin': 'Administration NERA',
+    '/employee': 'Espace Employé',
+    '/employee/assistant': 'Mon Assistant Éco'
   }
   return routeNames[route.path] || 'NERA Platform'
 })

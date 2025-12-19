@@ -62,14 +62,6 @@
             {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
           </button>
 
-          <div class="text-center mt-6">
-            <p class="text-sm text-gray-500">
-              Pas encore de compte ? 
-              <router-link to="/register" class="font-bold text-nera-600 hover:text-nera-700 transition-colors">
-                Créer un compte
-              </router-link>
-            </p>
-          </div>
         </form>
       </div>
       

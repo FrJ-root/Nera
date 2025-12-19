@@ -20,6 +20,7 @@ public class UserDto {
     private String companyId;
     private String companyName;
     private Role role;
+    private String apiKey;
     private Boolean active;
     private LocalDateTime createdAt;
     private LocalDateTime lastLogin;
