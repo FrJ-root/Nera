@@ -29,6 +29,9 @@ public class JwtService {
 
     @PostConstruct
     void init() {
+        if (secret == null || secret.isEmpty()) {
+            throw new RuntimeException("JWT Secret is not configured!");
+        }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -36,6 +39,8 @@ public class JwtService {
         return Jwts.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim("email", user.getEmail())
+                .claim("upn", user.getEmail())
+                .claim("preferred_username", user.getEmail())
                 .claim("role", user.getRole().toString())
                 .claim("groups", java.util.List.of(user.getRole().toString()))
                 .claim("companyId", user.getCompany().getId().toString())

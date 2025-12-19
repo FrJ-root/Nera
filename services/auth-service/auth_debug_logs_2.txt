@@ -1,0 +1,100 @@
+﻿    where
+        c1_0.id=?
+Hibernate: 
+    insert 
+    into
+        sessions
+        (active,company_id,createdAt,expiresAt,ipAddress,refreshToken,user_id,userAgent) 
+    values
+        (?,?,?,?,?,?,?,?)
+Hibernate: 
+    update
+        users 
+    set
+        active=?,
+        apiKey=?,
+        company_id=?,
+        createdAt=?,
+        email=?,
+        firstName=?,
+        lastLogin=?,
+        lastName=?,
+        password=?,
+        role=? 
+    where
+        id=?
+2025-12-19 08:54:03,396 INFO  [com.ner.aut.api.AuthResource] (executor-thread-1) Login successful for: admin@nera.com
+2025-12-19 08:54:04,630 DEBUG [io.sma.jwt.auth] (vert.x-eventloop-thread-0) SRJWT06000: tokenHeaderName = Authorization
+2025-12-19 08:54:04,652 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$PlatformClassLoader@1f48c470, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,653 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$AppClassLoader@2b2fa4f7, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,655 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Base Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT@534df152, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,656 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT restart no:0@61d34b4, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,666 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$PlatformClassLoader@1f48c470, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,668 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$AppClassLoader@2b2fa4f7, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,670 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Base Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT@534df152, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,680 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$PlatformClassLoader@1f48c470, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,681 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$AppClassLoader@2b2fa4f7, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,682 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Base Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT@534df152, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,683 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT restart no:0@61d34b4, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,684 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$PlatformClassLoader@1f48c470, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,685 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$AppClassLoader@2b2fa4f7, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,686 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Base Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT@534df152, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:54:04,698 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08019: AuthContextInfo is: JWTAuthContextInfo{publicVerificationKey=null, secretVerificationKey=null, privateDecryptionKey=null, secretDecryptionKey=null, issuedBy='com.nera.auth', expGracePeriodSecs=0, maxTimeToLiveSecs=null, tokenAge=null, publicKeyLocation='null', publicKeyContent='null', decryptionKeyLocation='null', decryptionKeyContent='null', jwksRefreshInterval=60, tokenHeader='Authorization', tokenCookie='null', alwaysCheckAuthorization=false, tokenKeyId='null', tokenDecryptionKeyId='null', tokenSchemes=[Bearer], requireNamedPrincipal=true, defaultSubClaim='null', subPath='null', defaultGroupsClaim='null', groupsPath='null', signatureAlgorithm=HS256, keyEncryptionAlgorithm=[RSA_OAEP, RSA_OAEP_256], keyFormat=ANY, keyProvider=DEFAULT, keyCacheSize=100, keyCacheTimeToLive=10, expectedAudience=null, groupsSeparator=' ', relaxVerificationKeyValidation=true, verifyCertificateThumbprint=false, tlsCertificatePath=null, tlsTrustAll=false, tlsTrustedHosts=null, httpProxyHost=null, httpProxyPort=80}
+2025-12-19 08:54:04,738 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08005: Verification key is unresolvable
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.active,
+        u1_0.apiKey,
+        u1_0.company_id,
+        u1_0.createdAt,
+        u1_0.email,
+        u1_0.firstName,
+        u1_0.lastLogin,
+        u1_0.lastName,
+        u1_0.password,
+        u1_0.role 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+        and u1_0.active=? 
+    fetch
+        first ? rows only
+Hibernate: 
+    select
+        c1_0.id,
+        c1_0.active,
+        c1_0.createdAt,
+        c1_0.name 
+    from
+        companies c1_0 
+    where
+        c1_0.id=?
+Hibernate: 
+    insert 
+    into
+        sessions
+        (active,company_id,createdAt,expiresAt,ipAddress,refreshToken,user_id,userAgent) 
+    values
+        (?,?,?,?,?,?,?,?)
+Hibernate: 
+    update
+        users 
+    set
+        active=?,
+        apiKey=?,
+        company_id=?,
+        createdAt=?,
+        email=?,
+        firstName=?,
+        lastLogin=?,
+        lastName=?,
+        password=?,
+        role=? 
+    where
+        id=?
+2025-12-19 08:54:12,763 INFO  [com.ner.aut.api.AuthResource] (executor-thread-1) Login successful for: admin@nera.com
+2025-12-19 08:54:12,897 DEBUG [io.sma.jwt.auth] (vert.x-eventloop-thread-0) SRJWT06000: tokenHeaderName = Authorization
+2025-12-19 08:54:12,897 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08019: AuthContextInfo is: JWTAuthContextInfo{publicVerificationKey=null, secretVerificationKey=null, privateDecryptionKey=null, secretDecryptionKey=null, issuedBy='com.nera.auth', expGracePeriodSecs=0, maxTimeToLiveSecs=null, tokenAge=null, publicKeyLocation='null', publicKeyContent='null', decryptionKeyLocation='null', decryptionKeyContent='null', jwksRefreshInterval=60, tokenHeader='Authorization', tokenCookie='null', alwaysCheckAuthorization=false, tokenKeyId='null', tokenDecryptionKeyId='null', tokenSchemes=[Bearer], requireNamedPrincipal=true, defaultSubClaim='null', subPath='null', defaultGroupsClaim='null', groupsPath='null', signatureAlgorithm=HS256, keyEncryptionAlgorithm=[RSA_OAEP, RSA_OAEP_256], keyFormat=ANY, keyProvider=DEFAULT, keyCacheSize=100, keyCacheTimeToLive=10, expectedAudience=null, groupsSeparator=' ', relaxVerificationKeyValidation=true, verifyCertificateThumbprint=false, tlsCertificatePath=null, tlsTrustAll=false, tlsTrustedHosts=null, httpProxyHost=null, httpProxyPort=80}
+2025-12-19 08:54:12,898 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-0) SRJWT08005: Verification key is unresolvable

@@ -20,7 +20,7 @@ services:
       QUARKUS_REDIS_HOSTS: redis://nera-redis:6379
       QUARKUS_REDIS_PASSWORD: nera_redis_password
       # IMPORTANT: Change this in production!
-      JWT_SECRET: ${JWT_SECRET:-prod-secret-change-me-minimum-32-chars}
+      JWT_SECRET: ${JWT_SECRET:-nera-dev-secret-key-32-chars-minimum-length}
     networks:
       - nera-network
 

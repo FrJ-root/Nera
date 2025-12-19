@@ -1,0 +1,100 @@
+﻿2025-12-19 08:50:15,261 INFO  [io.quarkus] (Quarkus Main Thread) Profile dev activated. Live Coding activated.
+2025-12-19 08:50:15,261 INFO  [io.quarkus] (Quarkus Main Thread) Installed features: [agroal, cdi, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, narayana-jta, resteasy-reactive, resteasy-reactive-jackson, security, smallrye-context-propagation, smallrye-jwt, vertx]
+2025-12-19 08:50:15,261 INFO  [io.qua.dep.dev.RuntimeUpdatesProcessor] (vert.x-worker-thread-1) Live reload total time: 2.987s 
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.active,
+        u1_0.apiKey,
+        u1_0.company_id,
+        u1_0.createdAt,
+        u1_0.email,
+        u1_0.firstName,
+        u1_0.lastLogin,
+        u1_0.lastName,
+        u1_0.password,
+        u1_0.role 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+        and u1_0.active=? 
+    fetch
+        first ? rows only
+Hibernate: 
+    select
+        c1_0.id,
+        c1_0.active,
+        c1_0.createdAt,
+        c1_0.name 
+    from
+        companies c1_0 
+    where
+        c1_0.id=?
+Hibernate: 
+    insert 
+    into
+        sessions
+        (active,company_id,createdAt,expiresAt,ipAddress,refreshToken,user_id,userAgent) 
+    values
+        (?,?,?,?,?,?,?,?)
+Hibernate: 
+    update
+        users 
+    set
+        active=?,
+        apiKey=?,
+        company_id=?,
+        createdAt=?,
+        email=?,
+        firstName=?,
+        lastLogin=?,
+        lastName=?,
+        password=?,
+        role=? 
+    where
+        id=?
+2025-12-19 08:50:15,955 INFO  [com.ner.aut.api.AuthResource] (executor-thread-1) Login successful for: admin@nera.com
+2025-12-19 08:50:16,569 DEBUG [io.sma.jwt.auth] (vert.x-eventloop-thread-1) SRJWT06000: tokenHeaderName = Authorization
+2025-12-19 08:50:16,571 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$PlatformClassLoader@637bf2fb, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,572 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$AppClassLoader@2b2fa4f7, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,572 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Base Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT@534df152, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,573 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT restart no:1@22eae8bf, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,574 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$PlatformClassLoader@637bf2fb, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,574 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$AppClassLoader@2b2fa4f7, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,575 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Base Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT@534df152, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,576 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$PlatformClassLoader@637bf2fb, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,577 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$AppClassLoader@2b2fa4f7, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,578 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Base Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT@534df152, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,579 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT restart no:1@22eae8bf, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,579 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$PlatformClassLoader@637bf2fb, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,580 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=jdk.internal.loader.ClassLoaders$AppClassLoader@2b2fa4f7, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,580 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08015: loadSpi, cl=QuarkusClassLoader:Quarkus Base Runtime ClassLoader: DEV for auth-service-1.0.0-SNAPSHOT@534df152, u=null, sl=java.util.ServiceLoader[io.smallrye.jwt.auth.principal.JWTCallerPrincipalFactory]
+2025-12-19 08:50:16,580 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08019: AuthContextInfo is: JWTAuthContextInfo{publicVerificationKey=null, secretVerificationKey=null, privateDecryptionKey=null, secretDecryptionKey=null, issuedBy='com.nera.auth', expGracePeriodSecs=0, maxTimeToLiveSecs=null, tokenAge=null, publicKeyLocation='null', publicKeyContent='null', decryptionKeyLocation='null', decryptionKeyContent='null', jwksRefreshInterval=60, tokenHeader='Authorization', tokenCookie='null', alwaysCheckAuthorization=false, tokenKeyId='null', tokenDecryptionKeyId='null', tokenSchemes=[Bearer], requireNamedPrincipal=true, defaultSubClaim='null', subPath='null', defaultGroupsClaim='null', groupsPath='null', signatureAlgorithm=HS256, keyEncryptionAlgorithm=[RSA_OAEP_256, RSA_OAEP], keyFormat=ANY, keyProvider=DEFAULT, keyCacheSize=100, keyCacheTimeToLive=10, expectedAudience=null, groupsSeparator=' ', relaxVerificationKeyValidation=true, verifyCertificateThumbprint=false, tlsCertificatePath=null, tlsTrustAll=false, tlsTrustedHosts=null, httpProxyHost=null, httpProxyPort=80}
+2025-12-19 08:50:16,594 DEBUG [io.sma.jwt.aut.principal] (vert.x-eventloop-thread-1) SRJWT08005: Verification key is unresolvable
+2025-12-19 08:51:43,689 INFO  [io.quarkus] (Shutdown thread) auth-service stopped in 0.012s
+Press [e] to edit command line args (currently ''), [h] for more options>
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.nera:auth-service >------------------------
+[INFO] Building auth-service 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- quarkus:3.6.8:dev (default-cli) @ auth-service ---
+[INFO] Invoking resources:3.3.1:resources (default-resources) @ auth-service
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Invoking quarkus:3.6.8:generate-code (default) @ auth-service
+[INFO] Invoking compiler:3.11.0:compile (default-compile) @ auth-service
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 23 source files with javac [debug release 17] to target/classes
+[INFO] Invoking resources:3.3.1:testResources (default-testResources) @ auth-service
+[INFO] skip non existing resourceDirectory /app/src/test/resources
+[INFO] Invoking quarkus:3.6.8:generate-code-tests (default) @ auth-service
+[INFO] Invoking compiler:3.11.0:testCompile (default-testCompile) @ auth-service
+[INFO] No sources to compile
+Listening for transport dt_socket at address: 5010
+Press [e] to edit command line args (currently ''), [h] for more options>
+Tests paused
+Press [e] to edit command line args (currently ''), [r] to resume testing, [h] for more options>
+Press [e] to edit command line args (currently ''), [r] to resume testing, [o] Toggle test output, [h] for more options>
